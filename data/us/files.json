@@ -92,10 +92,10 @@
         "hash":  "4bbc1fcec6cedfe8"
     },
     {
-        "name":  "DrawMap_Names2.txt",
+        "name":  "DrawMap_Names.txt",
         "kind":  "file",
-        "size":  3257,
-        "hash":  "c966578741cf405b"
+        "size":  3255,
+        "hash":  "e6e61c8c45a02dcb"
     },
     {
         "name":  "US_Major_Roads_Web.colors",

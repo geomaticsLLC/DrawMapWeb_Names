@@ -37,7 +37,7 @@ export function areaText(sqFt) {
 }
 
 // The accepted latitudes and longitudes (degrees; longitudes west).  Same as MainForm.AreaLatLon.vb.
-export const MAX_LAT = 90, MIN_WEST = 0, MAX_WEST = 180;      // All of the United States (DrawMapWeb2: Maine only).
+export const MAX_LAT = 90, MIN_WEST = 0, MAX_WEST = 180;      // All of the United States (DrawMapWeb: Maine only).
 
 const DEGREES = /^([NSEW])?\s*([+-])?\s*(\d+(?:\.\d*)?|\.\d+)\s*°?\s*([NSEW])?$/i;
 

@@ -1,4 +1,4 @@
-// config.js - reads DrawMap_Names2.cfg, with the same keys and rules as DrawMapPC2_Names, the Windows
+// config.js - reads DrawMap_Names.cfg, with the same keys and rules as DrawMapPC_Names, the Windows
 // DrawMap for first names (one KEY=value per line; a line starting with ;, # or ' is a comment).
 //
 //   NUM_LAYERS_TO_DISPLAY  Number of layers to draw (NUM_LAYERS is accepted too).
@@ -93,13 +93,13 @@
 //   LAYERn_MIN_SCALE       The layer is drawn only at this many feet to the inch or more (zoomed out).
 //   LAYERn_MAX_SCALE       The layer is drawn only at this many feet to the inch or less (zoomed in),
 //                          e.g. 2000 for parcels.  Outside its scales a layer is not drawn, labelled,
-//                          identified or MapTipped, and its legend name is gray.  As DrawMapPC2.
+//                          identified or MapTipped, and its legend name is gray.  As DrawMapPC.
 //   LAYER_ORDER_BOTTOM_TO_TOP  The drawing order as layer numbers, e.g. 10,8,3,7,4,5,2,1,6,9: the first
 //                          is drawn first (at the bottom), the last on top.  The legend lists the
 //                          layers the other way round, the top layer in its first row.  Numbers above
 //                          NUM_LAYERS_TO_DISPLAY are left out; layers not listed are drawn first,
 //                          under the others, highest number first.  Default: the highest-numbered
-//                          layer first, so LAYER1 ends up on top.  As DrawMapPC2.
+//                          layer first, so LAYER1 ends up on top.  As DrawMapPC.
 //   MAP_BACKGROUND_COLOR   Map background color, written the same way.  Default WHITE.
 //   LOWER_LEFT_LAT_LON     One corner of the extract box: Lat,Lon in decimal degrees.
 //   UPPER_RIGHT_LAT_LON    The opposite corner.  If both are left out, the whole Shape files
@@ -115,7 +115,7 @@
 //   The other routing keys (SPEED_FIELD, ONEWAY_FIELD, ... see the Windows DrawMap) are used
 //   when the network file is built, so they are accepted but not used here.
 
-export const CONFIG_FILE_NAME = 'DrawMap_Names2.cfg';
+export const CONFIG_FILE_NAME = 'DrawMap_Names.cfg';
 const MAX_LAYERS = 50;
 export const LEGEND_ALPHA = 200;   // The LEGEND box: white at this alpha (about 78% opaque), as in the Windows DrawMap.
 export const SYMBOLS = ['DOT', 'SQUARE', 'TRIANGLE', 'DIAMOND', 'CROSS', 'STAR', 'LINE'];
@@ -277,7 +277,7 @@ export function withCommas(v) {
 /**
  * MAPTIP_FORMAT text: each {FIELD} replaced by value(name) ({FIELD:COMMAS}: with commas between the
  * thousands), runs of spaces made one, trimmed; '' when every field is empty.  A part in [ ] is left
- * out when its fields are all empty (as DrawMapPC2_Names).
+ * out when its fields are all empty (as DrawMapPC_Names).
  */
 export function applyFormat(format, value) {
   let any = false;
@@ -579,7 +579,7 @@ function readLayer(n, value, errors) {
     layer.colorByValue = true;
   }
   if (colorFields.length === 1) layer.colorField = colorFields[0];
-  // LAYERn_COLOR_SIZES_MM: line widths of the COLOR_VALUES (as DrawMapPC2_Names).
+  // LAYERn_COLOR_SIZES_MM: line widths of the COLOR_VALUES (as DrawMapPC_Names).
   const sizeText = value(`${key}_COLOR_SIZES_MM`);
   if (sizeText.length > 0) {
     if (layer.colorByValue) readColorSizes(`${key}_COLOR_SIZES_MM`, sizeText, layer.colorRanges, errors);

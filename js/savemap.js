@@ -1,5 +1,5 @@
 // savemap.js - Tools > Save or Print Map...: the paper sizes, the layout of the page and the PDF file.
-// The page itself is drawn by composePage in app.js (the same rules as MainForm.SaveMap.vb in DrawMapPC2).
+// The page itself is drawn by composePage in app.js (the same rules as MainForm.SaveMap.vb in DrawMapPC).
 
 export const PAGE_DPI = 300;                 // Of the saved and printed page.
 export const PAGE_MARGIN_IN = 0.5;

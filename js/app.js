@@ -1,6 +1,6 @@
-// app.js - DrawMap Names2 in the browser: draws the Shape file layers named in DrawMap_Names2.cfg
-// (LAYER1 on top), each with its own symbol, with the same tools as DrawMapPC2_Names, the simplified
-// Windows DrawMap for first names.  Made from DrawMapWeb_Names.
+// app.js - DrawMap Names in the browser: draws the Shape file layers named in DrawMap_Names.cfg
+// (LAYER1 on top), each with its own symbol, with the same tools as DrawMapPC_Names, the simplified
+// Windows DrawMap for first names.  Made from the earlier DrawMapWeb_Names.
 //
 // The map is a simple equirectangular view: longitude is scaled by cos(middle latitude) so one
 // degree east and one degree north have about the same length on screen.  Zoom 1 shows the whole
@@ -9,11 +9,11 @@
 // The map image is drawn by a Web Worker (worker.js), OVERSCAN of the map size larger on every
 // side, so dragging shows real map at the edges; the old image is shown moved/scaled meanwhile.
 
-import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=20';
-import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=20';
-import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=20';
-import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=20';
-import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=20';
+import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=21';
+import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=21';
+import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=21';
+import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=21';
+import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=21';
 
 const MARGIN_MM = 6;
 const MAX_ZOOM = 2 ** 20;
@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id);
 // The release number: the ?v=N this file was loaded with (tools/set-version.ps1 raises it); only for loading new files.  The V key shows PUBLISHED.
 const APP_VERSION = new URL(import.meta.url).searchParams.get('v') || '?';
 // When this release was published, YYYYMMDD:HH (written by tools/set-version.ps1): the version people see.
-const PUBLISHED = '20261225:08';
+const PUBLISHED = '20261227:04';
 const canvas = $('map');
 let ctx = canvas.getContext('2d');         // Save or Print Map draws on its page meanwhile (see composePage).
 const ui = {
@@ -57,7 +57,7 @@ const ui = {
 };
 
 // ---- Worker requests ----
-const worker = new Worker(new URL('./worker.js?v=20', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=21', import.meta.url), { type: 'module' });
 const pending = new Map();
 let nextId = 1;
 worker.onmessage = (e) => {
@@ -184,7 +184,7 @@ async function openFolder(folder) {
     return;
   }
   // The configuration file: any .cfg file, or a .txt file whose name starts with "DrawMap" (some
-  // browsers do not show .cfg files to web pages).  DrawMap_Names2.cfg/.txt come first.
+  // browsers do not show .cfg files to web pages).  DrawMap_Names.cfg/.txt come first.
   const cfgs = entries.filter((e) => e.kind === 'file' && (/\.cfg$/i.test(e.name) || /^drawmap.*\.txt$/i.test(e.name)))
     .map((e) => e.name);
   const stem = CONFIG_FILE_NAME.replace(/\.cfg$/i, '').toLowerCase();
@@ -206,7 +206,7 @@ async function openFolder(folder) {
       showMessage('DrawMap - configuration',
         `${CONFIG_FILE_NAME} was not found in the folder "${folder.name}".\n\n` +
         'Put the configuration file in the folder that holds the Shape files (or in a folder above them) and open that folder.  ' +
-        'If it is there, rename it DrawMap_Names2.txt: some browsers do not show .cfg files to web pages.\n\n' +
+        'If it is there, rename it DrawMap_Names.txt: some browsers do not show .cfg files to web pages.\n\n' +
         `The browser listed ${files.length} files and ${entries.length - files.length} folders there` +
         (typeList ? ` (file types: ${typeList})` : '') + `; read with: ${folder.mode || 'unknown'}; ` +
         `browser: ${browserName()}.`);
@@ -258,7 +258,7 @@ async function openFolder(folder) {
     showMessage('DrawMap - configuration', `Problems in ${folder.name}/${name}:\n` + c.errors.map((s) => '  - ' + s).join('\n'));
     return;
   }
-  document.title = 'DrawMap Names2';
+  document.title = 'DrawMap Names';
   bookmarkKey = 'drawmap.bookmarks:' + folder.name;   // Each data folder keeps its own bookmarks.
   loadMarks();
   markupKey = 'drawmap.markups:' + folder.name;
@@ -855,7 +855,7 @@ function setupLookup() {
     if (lc.address) lookups.push({ layerIndex, order: lc.address.order, label: lc.address.label, address: lc.address, built: null, lastText: '' });
   });
   lookups.sort((a, b) => a.order - b.order || a.layerIndex - b.layerIndex || (a.address ? 1 : 0) - (b.address ? 1 : 0));
-  // As DrawMapPC2: Address..., Street... and Intersection... always come first (greyed out when the
+  // As DrawMapPC: Address..., Street... and Intersection... always come first (greyed out when the
   // config file has none); the first address Find goes on Address..., the lookup labelled Street on
   // Street..., the one labelled Intersection on Intersection...; any other follows them.
   const fixed = { address: null, street: null, intersection: null };
@@ -1189,7 +1189,7 @@ function drawGoToDot() {
   ctx.stroke();
 }
 
-// ---- Show > Counts within a box (as DrawMapPC2's MainForm.Count.vb) ----
+// ---- Show > Counts within a box (as DrawMapPC's MainForm.Count.vb) ----
 // Drag a box on the map: the features of each layer drawn on the map that have any part inside it
 // are counted and listed in the Counts within a box window; a layer with LAYERn_COUNT_SUM also gets the
 // totals of those number fields, and one with LAYERn_COUNT_GROUP a line per value of that field.
@@ -1478,8 +1478,8 @@ function setLegendFolded(folded) {
 }
 
 const LEGEND_TITLE = 'LEGEND';
-const LEGEND_ROW_SCALE = 0.8;           // A legend row is this much of the text's line height (as DrawMapPC2's LegendRowScale).
-const LEGEND_FONT_SCALE = 0.8;           // The legend's text is a little smaller than the rest (as DrawMapPC2), so its rows are closer.
+const LEGEND_ROW_SCALE = 0.8;           // A legend row is this much of the text's line height (as DrawMapPC's LegendRowScale).
+const LEGEND_FONT_SCALE = 0.8;           // The legend's text is a little smaller than the rest (as DrawMapPC), so its rows are closer.
 function drawLegend(R) {
   legendRows = cfg ? cfg.layers.map(() => null) : [];
   legendTitleRect = null;
@@ -2019,7 +2019,7 @@ const routePending = new Map();
 let routeNextId = 1;
 function routeRequest(type, payload) {
   if (!routeWorker) {
-    routeWorker = new Worker(new URL('./routeworker.js?v=20', import.meta.url), { type: 'module' });
+    routeWorker = new Worker(new URL('./routeworker.js?v=21', import.meta.url), { type: 'module' });
     routeWorker.onmessage = (e) => {
       const m = e.data, p = routePending.get(m.id);
       if (!p) return;
@@ -2980,7 +2980,7 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
-// ---- Keyboard shortcuts (as DrawMapPC2's MainForm.Keys.vb) ----
+// ---- Keyboard shortcuts (as DrawMapPC's MainForm.Keys.vb) ----
 // Each key does what its button does (nothing while that button is grayed out).  Not taken
 // while typing in a box, with Ctrl, Alt or Cmd held, or while a box (dialog) is open.
 const SHORTCUT_HELP = [
@@ -3058,7 +3058,7 @@ document.addEventListener('keydown', (e) => {
         done = true;
       }
       break;
-    case 'v': case 'V': setStatus(`DrawMap Names2 version ${PUBLISHED}.`); done = true; break;
+    case 'v': case 'V': setStatus(`DrawMap Names version ${PUBLISHED}.`); done = true; break;
     case '?': if (!ui.toolsMenu.hidden) closeToolsMenu(); toggleShortcutsPanel(); done = true; break;
     case 'Backspace': if (measureMode) { undoMeasurePoint(); done = true; } break;
   }
@@ -3166,7 +3166,7 @@ function restoreLastView() {
 // ---- Layers on and off (legend check boxes) ----
 /** The name a layer's settings are saved under: its Shape file name, and when an earlier layer draws the
  *  same file (the states as LAYER1 and LAYER6), " (layern)" after it, so each keeps its own (as LayerKey
- *  in DrawMapPC2_Names). */
+ *  in DrawMapPC_Names). */
 const layerKey = (lc) => {
   const fileOf = (l) => l.shapePath.split(/[\\/]/).pop().toLowerCase();
   const name = fileOf(lc), k = cfg.layers.indexOf(lc);
@@ -3372,11 +3372,11 @@ function drawCheckBox(x, y, size, checked) {
 // line, in the layer's MAPTIP_COLOR at MAPTIP_OPACITY (default the LEGEND box's white at 78%), with
 // the LEGEND box's thin border.  It goes when the mouse moves away, the map moves or the mouse
 // leaves the map; near another feature it shows that one.  Only the record under the mouse is read
-// from the .DBF (see mapTip in worker.js).  As MainForm.MapTips.vb in DrawMapPC2.
+// from the .DBF (see mapTip in worker.js).  As MainForm.MapTips.vb in DrawMapPC.
 // Each MAPTIP layer's MapTips are switched on or off with the speech bubble in its legend row or
 // with Tools > MapTips (one entry per layer, All On, All Off); the switches are kept in this
 // browser for each data folder, like the layers' own on/off.  Every MAPTIP layer starts on.
-const MAPTIP_SIZE = 1.5;          // The box and its text are this many times as big as in Windows (as the parcels' box in DrawMapWeb2).
+const MAPTIP_SIZE = 1.5;          // The box and its text are this many times as big as in Windows (as the parcels' box in DrawMapWeb).
 const MAPTIP_FONT_SCALE = 0.72 * MAPTIP_SIZE;   // Windows: smaller text than the rest, with little room above and below.
 const MAPTIP_FEET = 10;
 const MAPTIP_MIN_PX = 4;          // A MapTip reaches at least this many pixels from a point or line.
@@ -3491,7 +3491,7 @@ function updateMapTip(p) {
   const v = currentView(0, { x: 0, y: 0 });
   const key = mapTipViewKey(), gen = mapTipGen, loaded = data;
   const mpp = metersPerPixel();
-  const tolPx = Math.max(mpp > 0 ? MAPTIP_FEET * 0.3048 / mpp : 0, MAPTIP_MIN_PX * dpr);   // At least 4 pixels (as DrawMapPC2_Names).
+  const tolPx = Math.max(mpp > 0 ? MAPTIP_FEET * 0.3048 / mpp : 0, MAPTIP_MIN_PX * dpr);   // At least 4 pixels (as DrawMapPC_Names).
   const halves = cfg.layers.map((_, k) => dotPixels(k) / 2);
   request('mapTip', { view: v, x: p.x, y: p.y, halves, tolPx, tips }).then((m) => {
     if (data !== loaded || gen !== mapTipGen) return;
@@ -3695,7 +3695,7 @@ function newBookmark() {
 }
 
 
-// ---- Mark Here (as DrawMapPC2): the Bookmarks panel's Mark Here saves the view under the next
+// ---- Mark Here (as DrawMapPC): the Bookmarks panel's Mark Here saves the view under the next
 // number and marks the center of the map with that number in a red circle.  The numbers go up
 // from one visit to the next: the next number is kept with the marks in this browser.
 let marks = { next: 1, points: {} };    // points: {name: [lon, lat]}.
@@ -4043,7 +4043,7 @@ function midwayAlong(pts) {
 }
 
 // ======================================================================================
-// Save or Print Map (as MainForm.SaveMap.vb in DrawMapPC2; the paper sizes and the PDF file are in savemap.js)
+// Save or Print Map (as MainForm.SaveMap.vb in DrawMapPC; the paper sizes and the PDF file are in savemap.js)
 // Puts the map now on the screen on a page: a title, the map in a frame, the legend (only the layers that are drawn, without
 // check boxes), the scale, scale bar and north arrow, and the date.  The page is saved as a PDF or PNG file, or printed.
 // It shows everything in the map window, drawn again at PAGE_DPI (not a copy of the screen), so it is sharp; the paper's shape
@@ -4362,7 +4362,7 @@ for (const b of ui.toolsMenu.querySelectorAll(':scope > button, .subMenu > butto
   const list = b.parentElement;
   b.addEventListener('pointerenter', () => { for (const o of list.querySelectorAll('.subWrap.open')) o.classList.remove('open'); });
 }
-// ---- Names: the drop-down list on the map (as DrawMapPC2_Names).  A check mark shows which windows are open. ----
+// ---- Names: the drop-down list on the map (as DrawMapPC_Names).  A check mark shows which windows are open. ----
 function closeNamesMenu() {
   ui.namesMenu.hidden = true;
   ui.names.setAttribute('aria-expanded', 'false');
@@ -4437,7 +4437,7 @@ function endOtherTools(keep) {
   if (rotateMode && keep !== ui.rotate) setRotateMode(false);
 }
 
-// ---- The window of a Show, Route or Google tool (as DrawMapPC2): what to do, the results, an
+// ---- The window of a Show, Route or Google tool (as DrawMapPC): what to do, the results, an
 // optional button (Export to Google) and Cancel.  kind: 'measure', 'copy', 'elev', 'route',
 // 'drive' or 'street'.  The tool's own set...Mode opens and closes it; Cancel (or ✕) ends the tool.
 let showWin = null;                     // {kind}, or null.
@@ -4479,7 +4479,7 @@ function endShowTool() {
   canvas.focus();
 }
 
-// ---- Elevation profile (Distance, the Profile button; as DrawMapPC2's MainForm.Profile.vb) ----
+// ---- Elevation profile (Distance, the Profile button; as DrawMapPC's MainForm.Profile.vb) ----
 // Draw a line with Distance, then press Profile: the heights along the line are read from the
 // contour layer (the first line layer with LAYERn_INDEX_FIELD, whose field holds each line's
 // elevation).  Every place where the line crosses a contour is a point of the profile: its
@@ -4913,7 +4913,7 @@ ui.streetView.onclick = () => {
   if (data) setStreetViewMode(!streetViewMode);
 };
 
-// ---- Show > Elevation (as DrawMapPC2's MainForm.Elevation.vb): each click lists the height there ----
+// ---- Show > Elevation (as DrawMapPC's MainForm.Elevation.vb): each click lists the height there ----
 // The height is read from the contour layer (profileLayer), whether or not it is drawn: worker.js, pointHeight.
 const ELEV_HINT = 'Left-click a spot on the map: its elevation is listed here, read from the contours around it.  ' +
   'Click as many spots as you like.  Cancel or Esc ends Elevation.';
@@ -5013,7 +5013,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (local && params.has('testdata')) {
-    const m = await import('./testhooks.js?v=20');
+    const m = await import('./testhooks.js?v=21');
     m.install({ openFolder, request, routeRequest, getState, setView, invalidate, makePage });
     return;
   }
@@ -5042,7 +5042,7 @@ async function start() {
 
 // ======================================================================================
 // The Name button on the map (First Name): how popular a first name is, state by state (as MainForm.Names.vb
-// and MainForm.NamesChart.vb in DrawMapPC2_Names).
+// and MainForm.NamesChart.vb in DrawMapPC_Names).
 //
 //   It works on the polygon layer with LAYERn_NAMES_FILE (namesworker.js reads that file, at the
 //   first use in a visit).  The window asks for a name, girls or boys, and a year or a range of years,
@@ -5110,7 +5110,7 @@ const namesPending = new Map();
 let namesNextId = 1;
 function namesRequest(type, payload) {
   if (!namesWorker) {
-    namesWorker = new Worker(new URL('./namesworker.js?v=20', import.meta.url), { type: 'module' });
+    namesWorker = new Worker(new URL('./namesworker.js?v=21', import.meta.url), { type: 'module' });
     namesWorker.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'progress') { ui.progress.value = m.percent; return; }
@@ -5847,7 +5847,7 @@ $('fnChartCancel').onclick = $('fnChartClose').onclick = () => { closeNameChart(
 new ResizeObserver(() => drawNameChart()).observe($('fnChartCanvas'));
 
 // ======================================================================================
-// The three buttons on the map, at its upper left corner (as MainForm.NameButtons.vb in DrawMapPC2_Names):
+// The three buttons on the map, at its upper left corner (as MainForm.NameButtons.vb in DrawMapPC_Names):
 //
 //   Name            The First Name window (above).
 //   Least popular   A list of every name with its number of babies, the fewest first.
@@ -6287,7 +6287,7 @@ $('cpCanvas').addEventListener('pointerleave', () => { if (compareView.hover >= 
 new ResizeObserver(() => drawNameChart(compareView)).observe($('cpCanvas'));
 
 // ======================================================================================
-// Birth year: when the people with a name were born (as MainForm.NamesBirth.vb in DrawMapPC2_Names).
+// Birth year: when the people with a name were born (as MainForm.NamesBirth.vb in DrawMapPC_Names).
 //   Type a name (spellings joined with + are added together) and press Show: the chart has the babies of every year of the
 //   names file, with the years in which the middle half of them were born in a pale band, and the text gives those years, the
 //   middle one and the year with the most.  It starts with All, the states added together, as people move; Girls or Boys and the
@@ -6408,7 +6408,7 @@ $('byCanvas').addEventListener('pointerleave', (e) => { if (birthView.hover >= 0
 new ResizeObserver(() => drawNameChart(birthView)).observe($('byCanvas'));
 
 // ======================================================================================
-// Top name by state (as MainForm.NamesTop.vb in DrawMapPC2_Names): the map shows each state's most popular girls' or boys'
+// Top name by state (as MainForm.NamesTop.vb in DrawMapPC_Names): the map shows each state's most popular girls' or boys'
 // name in one year.
 //   The slider picks the year, so names can be seen spreading over the country.  The names that are first in the most
 //   states have a color each (up to eight), which a name keeps from year to year; the others are gray.  The name is written
@@ -6668,7 +6668,7 @@ function showVersionNotice(date) {
   bar.id = 'versionNotice';
   bar.setAttribute('role', 'status');
   const text = document.createElement('span');
-  text.textContent = `A new version of DrawMap Names2${date ? ` (${date})` : ''} is ready.`;
+  text.textContent = `A new version of DrawMap Names${date ? ` (${date})` : ''} is ready.`;
   const reload = document.createElement('button');
   reload.type = 'button';
   reload.textContent = 'Reload';
@@ -6677,7 +6677,7 @@ function showVersionNotice(date) {
   const later = document.createElement('button');
   later.type = 'button';
   later.textContent = 'Later';
-  later.title = 'Hide this; the new version loads the next time DrawMap Names2 is opened';
+  later.title = 'Hide this; the new version loads the next time DrawMap Names is opened';
   later.onclick = () => bar.remove();
   bar.append(text, reload, later);
   document.body.append(bar);
@@ -6686,3 +6686,6 @@ function showVersionNotice(date) {
 setTimeout(checkForNewVersion, 5000);
 setInterval(checkForNewVersion, VERSION_CHECK_MS);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForNewVersion(); });
+
+// The data files this browser kept under the address the page had before 2026-12-27 are of no use now.
+if (window.caches) caches.delete('drawmap-phone-names2-data').catch(() => {});

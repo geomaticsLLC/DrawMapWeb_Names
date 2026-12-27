@@ -1,8 +1,8 @@
-# DrawMapWeb2_Names
+# DrawMapWeb_Names
 
-DrawMap Names2 in a web browser: the browser copy of DrawMapPC_Names, the simplified DrawMap for
-first names, and the replacement for DrawMapWeb_Names. It reads `DrawMap_Names2.cfg` (or
-`DrawMap_Names2.txt`) and has the names tools of the Windows program and the whole Tools menu of DrawMapWeb2:
+DrawMap Names in a web browser: the browser copy of DrawMapPC_Names, the simplified DrawMap for
+first names, and the replacement for an earlier program with the same name. It reads `DrawMap_Names.cfg` (or
+`DrawMap_Names.txt`) and has the names tools of the Windows program and the whole Tools menu of DrawMapWeb:
 
 - **Name**, **Least popular**, **Most popular**, **Compare names**, **Birth year**, **Starts / Ends with**,
   **Rising / Falling**, **New / Vanished** and **Top name by state**, in the drop-down list **Names ▾** on the map at its
@@ -22,17 +22,17 @@ first names, and the replacement for DrawMapWeb_Names. It reads `DrawMap_Names2.
 
 An entry is gray when the map has nothing for it. With the US data these are Address, Street and Intersection (no layer has
 their settings), Elevation (no contour layer), and Route and the two time areas (no road network). They work with your own data
-that has them, as in [DrawMapWeb2](https://github.com/geomaticsLLC/DrawMapWeb2). Find ▸ Lat-Lon takes any latitude up to
+that has them, as in [DrawMapWeb](https://github.com/geomaticsLLC/DrawMapWeb). Find ▸ Lat-Lon takes any latitude up to
 90 and any west longitude.
 
-It is published at **https://geomaticsllc.github.io/DrawMapWeb2_Names/**. The US data opens straight away with
-`https://geomaticsllc.github.io/DrawMapWeb2_Names/?data=us`.
+It is published at **https://geomaticsllc.github.io/DrawMapWeb_Names/**. The US data opens straight away with
+`https://geomaticsllc.github.io/DrawMapWeb_Names/?data=us`.
 
-The version for phones and tablets is DrawMapPhone2_Names,
-https://geomaticsllc.github.io/DrawMapPhone2_Names/?data=us. It reads the data of this site, so after a change in
+The version for phones and tablets is DrawMapPhone_Names,
+https://geomaticsllc.github.io/DrawMapPhone_Names/?data=us. It reads the data of this site, so after a change in
 `data/us/` run its `tools/make-manifest.ps1` and publish it too.
 
-`data/us/` holds the US states, counties, major roads and first names, with its own `DrawMap_Names2.txt`: the same
+`data/us/` holds the US states, counties, major roads and first names, with its own `DrawMap_Names.txt`: the same
 layers as DrawMapPC_Names. Open it with
 **Show the US data** on the start page or `?data=us`. Your own data opens with **Open Folder…** (a folder
 on your own computer that holds the configuration file and the files it names). After changing a file in `data/us/`,
@@ -48,7 +48,7 @@ turned off or drawn only when zoomed in (`LAYERn_MAX_SCALE`) last. Until then th
 The files are kept in the browser (`js/keep.js`), so a later visit does not download them again. `data/us/files.json`,
 which is always asked for again, has a hash of each file; a file whose hash has changed is downloaded again. The browser may
 remove the kept files when room is short, and Safari removes them after about a week without a visit; they are then
-downloaded again. DrawMapPhone2_Names shares the same copies in the same browser.
+downloaded again. DrawMapPhone_Names shares the same copies in the same browser.
 
 ## First names (NAMES_FILE)
 
@@ -138,7 +138,7 @@ exactly. It is 40.1 MB (2.0 million points of the 13.6 million, 14.8%). The reco
 `/simplify` is described in DrawMap ReadMe.docx (SIMPLIFYING A SHAPE FILE); its summary has only
 counts and sizes, and it checks its own output.
 
-`data/us/DrawMap_Names2.txt` is the web copy of `DrawMap_Names2.CFG`: the same settings, but `LAYER2` names
+`data/us/DrawMap_Names.txt` is the web copy of `DrawMap_Names.CFG`: the same settings, but `LAYER2` names
 `US_Major_Roads_Web.shp` and `LAYER1_NAMES_FILE` `COMBINED-Sorted.txt.gz`, and the two corner lines are on, around the 48 states.
 
 For the roads, 2 m would give about 57 MB, 10 m 31 MB and 20 m 25 MB. After making a new copy, put
@@ -154,7 +154,7 @@ format gzip).
 
 `COMBINED-Sorted.txt.gz.namesz` (9.3 MB) is a compact copy of the same figures, and the page reads that instead: a third
 of the download, and read in about 0.1 s. After a new names file, run `tools/make-names-packed.ps1` to make it again, then
-`tools/make-manifest.ps1` here and in DrawMapPhone2_Names. If it is missing, or was made from another names file, the page
+`tools/make-manifest.ps1` here and in DrawMapPhone_Names. If it is missing, or was made from another names file, the page
 reads the names file itself.
 
 The names come from the Social Security Administration: *Baby Names from Social Security Card
@@ -202,9 +202,9 @@ reads the files on your own computer. Nothing is uploaded. The repository holds 
 
 ## Using it
 
-1. Put `DrawMap_Names2.cfg` in the folder that holds your Shape files, or in a folder
+1. Put `DrawMap_Names.cfg` in the folder that holds your Shape files, or in a folder
    above them. Some browsers don't show .cfg files to web pages. If the page says it can't find
-   the file, rename it `DrawMap_Names2.txt` (a .txt file whose name starts with
+   the file, rename it `DrawMap_Names.txt` (a .txt file whose name starts with
    `DrawMap` is accepted).
 2. Open the page and click **Open Folder…**, then choose that folder. The browser asks you to
    let the site view the files.
@@ -644,7 +644,7 @@ LAYER2_LOOKUP_SUFFIX=Suffix
 | `js/app.js` | Toolbar, map view, mouse and keyboard, ID, legend, bookmarks, and the first names windows (at the end of the file). |
 | `js/worker.js` | Reads the Shape files, draws the map image, finds features for ID and MapTips, and reads DBF records. Runs in a Web Worker. |
 | `js/namesworker.js` | Reads the `NAMES_FILE` and works out the figures and the lists (the same rules as `NameIndex.vb` in DrawMapPC_Names). Runs in its own Web Worker. |
-| `js/config.js` | Reads `DrawMap_Names2.cfg`, with the same keys and checks as the Windows program. |
+| `js/config.js` | Reads `DrawMap_Names.cfg`, with the same keys and checks as the Windows program. |
 | `js/savemap.js` | Save or Print Map: the paper sizes and the PDF file. |
 | `js/areatools.js` | Area by polygon, and reading a latitude and longitude. |
 | `js/routing.js`, `js/routeworker.js` | The road network: Route and the two time areas. In their own Web Worker. |
@@ -653,6 +653,6 @@ LAYER2_LOOKUP_SUFFIX=Suffix
 | `js/keep.js` | Keeps the published data files in the browser for the next visit. |
 | `js/testhooks.js`, `tools/devserver.ps1` | Testing on this computer only (`?testdata`). |
 | `tools/make-packed.ps1` | Writes the compact `.shpz` copy of each Shape file in `data/`, which the page downloads instead (about a fifth of the size; points within 6 cm). Without it, or when it was made from another `.shp`, the page reads the `.shp`. |
-| `tools/make-names-packed.ps1` | Writes the compact `.namesz` copy of the names file in `data/`, which the page and DrawMapPhone2_Names read instead of the names file (a third of the size, the same figures). Run it after replacing the names file, before `make-manifest.ps1` here and in DrawMapPhone2_Names. |
+| `tools/make-names-packed.ps1` | Writes the compact `.namesz` copy of the names file in `data/`, which the page and DrawMapPhone_Names read instead of the names file (a third of the size, the same figures). Run it after replacing the names file, before `make-manifest.ps1` here and in DrawMapPhone_Names. |
 | `tools/make-manifest.ps1` | Writes `files.json`, the list of the files in `data/`. |
 | `tools/set-version.ps1` | Raises the `?v=N` number and writes the date and hour of publishing, before each release. |
