@@ -9,11 +9,11 @@
 // The map image is drawn by a Web Worker (worker.js), OVERSCAN of the map size larger on every
 // side, so dragging shows real map at the edges; the old image is shown moved/scaled meanwhile.
 
-import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=21';
-import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=21';
-import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=21';
-import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=21';
-import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=21';
+import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=22';
+import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=22';
+import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=22';
+import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=22';
+import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=22';
 
 const MARGIN_MM = 6;
 const MAX_ZOOM = 2 ** 20;
@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id);
 // The release number: the ?v=N this file was loaded with (tools/set-version.ps1 raises it); only for loading new files.  The V key shows PUBLISHED.
 const APP_VERSION = new URL(import.meta.url).searchParams.get('v') || '?';
 // When this release was published, YYYYMMDD:HH (written by tools/set-version.ps1): the version people see.
-const PUBLISHED = '20261227:04';
+const PUBLISHED = '20261227:05';
 const canvas = $('map');
 let ctx = canvas.getContext('2d');         // Save or Print Map draws on its page meanwhile (see composePage).
 const ui = {
@@ -45,7 +45,7 @@ const ui = {
   prev: $('btnPrev'), next: $('btnNext'),
   shortcuts: $('btnShortcuts'),
   id: $('btnId'), measure: $('btnMeasure'), open: $('btnOpen'), zoomLabel: $('zoomLabel'),
-  bookmarks: $('btnBookmarks'), markups: $('btnMarkups'), saveMap: $('btnSaveMap'),
+  bookmarks: $('btnBookmarks'), markups: $('btnMarkups'), saveMap: $('btnSaveMap'), share: $('btnShare'),
   tools: $('btnTools'), toolsMenu: $('toolsMenu'), findItems: $('findItems'),
   pans: [...document.querySelectorAll('[data-pan]')],
   prompt: $('prompt'), measureLive: $('measureLive'), start: $('startPanel'),
@@ -57,7 +57,7 @@ const ui = {
 };
 
 // ---- Worker requests ----
-const worker = new Worker(new URL('./worker.js?v=21', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=22', import.meta.url), { type: 'module' });
 const pending = new Map();
 let nextId = 1;
 worker.onmessage = (e) => {
@@ -158,6 +158,10 @@ let layersKey = '';                   // localStorage key of the open data folde
 // visit, if it overlaps the map frame.  Full Extent shows the whole frame.
 let lastViewKey = '';
 let lastViewSaved = '', lastViewTimer = 0;
+let openedSample = '';                // The published data set that is open (?data=<name>); '' for a folder.
+// Tools > Share this view: the link this page was opened with (used once), the layers and the view (as text)
+// that came from it and are not saved, and the dot at the center while the window is open.
+let linkView = null, linkLayers = new Set(), linkAt = '', shareDot = false;
 let layerVisible = [];                // One per layer, LAYER1 first.
 let legendRows = [];                  // Per layer, LAYER1 first: its legend rows on the canvas {x, y, w, h} (null: not shown; for clicks).
 let legendFolded = (() => { try { return localStorage.getItem('drawmap.legendFolded') === '1'; } catch { return false; } })();   // Hide the legend: only its title row shows.
@@ -175,7 +179,7 @@ let wheelDelta = 0;
 
 // ======================================================================================
 // Opening a folder and loading the layers
-async function openFolder(folder) {
+async function openFolder(folder, sample = '') {
   let entries;
   try {
     entries = await folder.entries();
@@ -270,6 +274,7 @@ async function openFolder(folder) {
   layerOrder = null;
   mapTipsKey = 'drawmap.maptips:' + folder.name;
   lastViewKey = 'drawmap.lastview:' + folder.name;
+  openedSample = sample;
   await loadLayers(c);
 }
 
@@ -304,12 +309,16 @@ async function loadLayers(c) {
   data = { ...res, extent: res.searchBox, searchBox: res.frameBox };
   data.layers.forEach((l, k) => { l.pending = isLaterLayer(c, k); });
   showLoadStatus();
+  const link = linkView;               // The address was made by Share this view.
+  linkView = null;
+  linkAt = '';
   loadLayerVisibility();
+  if (link) showShareLayers(link);
   setupLookup();
   setupMapTips();                   // MapTips: the switches and Tools > MapTips.
   setupNames();                     // First Name (LAYERn_NAMES_FILE).
   showFullExtent();
-  restoreLastView();
+  if (!link || !showShareView(link)) restoreLastView();
   loadLabels();
   startRouting(c);
   askLaterLayers();
@@ -472,7 +481,7 @@ function setZoom(z) {
   const loaded = !!data;
   ui.zoomIn.disabled = !(loaded && zoomFactor < MAX_ZOOM);
   ui.zoomOut.disabled = !(loaded && zoomFactor > MIN_ZOOM);
-  for (const b of [ui.shortcuts, ui.full, ui.zoomWindow, ui.drag, ui.id, ui.tools, ui.measure, ui.area, ui.count, ui.latLon, ui.copyLatLon, ui.bookmarks, ui.markups, ui.saveMap, ui.google, ui.streetView, ...ui.pans]) b.disabled = !loaded;
+  for (const b of [ui.shortcuts, ui.full, ui.zoomWindow, ui.drag, ui.id, ui.tools, ui.measure, ui.area, ui.count, ui.latLon, ui.copyLatLon, ui.bookmarks, ui.markups, ui.saveMap, ui.share, ui.google, ui.streetView, ...ui.pans]) b.disabled = !loaded;
   for (const b of ui.findItems.querySelectorAll('button')) b.disabled = !loaded || !!b.dataset.notSetUp;
   for (const b of [ui.names, ui.firstName, ui.least, ui.most, ui.moves, ui.top, ui.compare, ui.birth, ui.part, ui.news]) b.disabled = !loaded || nameLayer < 0;   // They need LAYERn_NAMES_FILE.
   ui.elevation.disabled = !loaded || profileLayer() < 0;        // Elevation needs a contour layer.
@@ -1178,8 +1187,12 @@ function drawAreaShape(pts, current) {
 
 /** Lat, Lon: the pale see-through yellow dot. */
 function drawGoToDot() {
-  if (!goTo) return;
-  const s = toScreen(goTo.lon, goTo.lat), r = 8 * dpr;
+  if (goTo) drawDotAt(goTo.lon, goTo.lat);
+  if (shareDot) drawDotAt(centerLon, centerLat);      // Share this view, while its window is open.
+}
+
+function drawDotAt(lon, lat) {
+  const s = toScreen(lon, lat), r = 8 * dpr;
   ctx.beginPath();
   ctx.ellipse(s.x + dragOffset.x, s.y + dragOffset.y, r, r, 0, 0, 2 * Math.PI);
   ctx.fillStyle = 'rgba(255,255,0,0.5)';
@@ -2019,7 +2032,7 @@ const routePending = new Map();
 let routeNextId = 1;
 function routeRequest(type, payload) {
   if (!routeWorker) {
-    routeWorker = new Worker(new URL('./routeworker.js?v=21', import.meta.url), { type: 'module' });
+    routeWorker = new Worker(new URL('./routeworker.js?v=22', import.meta.url), { type: 'module' });
     routeWorker.onmessage = (e) => {
       const m = e.data, p = routePending.get(m.id);
       if (!p) return;
@@ -3108,7 +3121,7 @@ $('toolbar').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const isTool = b === ui.zoomWindow || b === ui.drag ||
-    (b.closest('#toolsMenu') && b !== ui.google && !b.classList.contains('subHead') && !b.closest('#mapTipItems') && b !== ui.shortcuts && b !== ui.saveMap);
+    (b.closest('#toolsMenu') && b !== ui.google && !b.classList.contains('subHead') && !b.closest('#mapTipItems') && b !== ui.shortcuts && b !== ui.saveMap && b !== ui.share);
   if (isTool) endOtherTools(b);
 });
 
@@ -3124,6 +3137,8 @@ function saveLastView() {
   clearTimeout(lastViewTimer);
   const v = visibleArea();
   if (!v || !lastViewKey) return;
+  if (linkAt === `${zoomFactor},${centerLon},${centerLat}`) return;      // Still the view of a link: your own last view is kept.
+  linkAt = '';
   const text = JSON.stringify(v);
   if (text === lastViewSaved) return;
   try {
@@ -3185,6 +3200,7 @@ function readLayerSettings() {
 
 /** Every layer on, except those saved as off. */
 function loadLayerVisibility() {
+  linkLayers = new Set();
   const saved = readLayerSettings();
   layerVisible = cfg.layers.map((lc) => saved[layerKey(lc)] !== false);
 }
@@ -3192,7 +3208,7 @@ function loadLayerVisibility() {
 /** Save this configuration's layers; settings of Shape files not in it are kept. */
 function saveLayerVisibility() {
   const saved = readLayerSettings();
-  cfg.layers.forEach((lc, k) => { saved[layerKey(lc)] = layerVisible[k]; });
+  cfg.layers.forEach((lc, k) => { if (!linkLayers.has(k)) saved[layerKey(lc)] = layerVisible[k]; });
   try {
     localStorage.setItem(layersKey, JSON.stringify(saved));
   } catch (err) {
@@ -3228,6 +3244,7 @@ function legendRowAt(p) {
 function toggleLayer(k) {
   if (k < 0 || k >= layerVisible.length) return;
   layerVisible[k] = !layerVisible[k];
+  linkLayers.delete(k);
   if (!layerVisible[k] && highlight && highlight.layerIndex === k) highlight = null;
   saveLayerVisibility();
   hideMapTip();
@@ -4331,6 +4348,100 @@ $('pgSave').onclick = savePage;
 $('pgPrint').onclick = printPage;
 $('pgCancel').onclick = () => $('saveMapDlg').close();
 
+// ======================================================================================
+// Tools > Share this view...: a web link that opens this map at the place, scale, turn and layers now
+// on the screen (MainForm.Share.vb makes the same link in DrawMapPC).
+//   ?data=maine&at=43.492600,-70.453400&scale=500&turn=30&on=Maine_Crashes&off=Parcels&dot=1
+//   at: the center (Lat, Lon).  scale: feet to one inch of screen.  turn: Rotate's degrees.  on, off: the
+//   layers that differ from the settings file's own on and off, by Shape file name.  dot: mark the center.
+// Opening a link changes nothing kept in the browser: its layers are saved only when they are clicked, and
+// the last view only once the map is moved.
+
+/** Layer k's name in a link: its Shape file name without .shp (and ~n when another layer draws the same file). */
+function shareName(k) {
+  return layerKey(cfg.layers[k]).replace(/\.shp/, '').replace(/ \(layer(\d+)\)$/, '~$1');
+}
+
+/** The view in this page's address, or null when it has none. */
+function readShareLink() {
+  const q = new URLSearchParams(location.search), at = (q.get('at') || '').split(',').map((s) => (s.trim() ? Number(s) : NaN));
+  if (at.length !== 2 || !at.every(Number.isFinite) || Math.abs(at[0]) > 90 || Math.abs(at[1]) > 180) return null;
+  const list = (key) => new Set((q.get(key) || '').toLowerCase().split(',').filter(Boolean));
+  return { lat: at[0], lon: at[1], scale: Number(q.get('scale')), turn: Number(q.get('turn')) || 0, on: list('on'), off: list('off'), dot: q.get('dot') === '1' };
+}
+
+/** The layers of a link: the settings file's own on and off, with the link's changes; not saved (linkLayers). */
+function showShareLayers(v) {
+  layerVisible = cfg.layers.map((lc, k) => (v.on.has(shareName(k)) ? true : v.off.has(shareName(k)) ? false : !lc.startOff));
+  linkLayers = new Set(cfg.layers.keys());
+}
+
+/** Show the place of a link; false when it is not on this map. */
+function showShareView(v) {
+  const f = data.searchBox;
+  if (v.lon < f.minX || v.lon > f.maxX || v.lat < f.minY || v.lat > f.maxY) {
+    showMessage('Share this view', 'The place in this link is not on this map.');
+    return false;
+  }
+  fitCanvas();
+  setRotation(v.turn);
+  centerLon = v.lon;
+  centerLat = v.lat;
+  computeTransform(W, H);
+  setZoom(v.scale > 0 ? zoomFactor * currentFeetPerInch() / v.scale : zoomFactor);
+  if (v.dot) goTo = { lat: v.lat, lon: v.lon };
+  linkAt = `${zoomFactor},${centerLon},${centerLat}`;
+  return true;
+}
+
+/** The link to the view now on the screen.  Of a folder on this computer it tells nothing about the layers: it opens the published map. */
+function shareLink(dot) {
+  let q = `?data=${encodeURIComponent(openedSample || 'us')}&at=${centerLat.toFixed(6)},${centerLon.toFixed(6)}&scale=${Number(currentFeetPerInch().toPrecision(5))}`;
+  if (rotation) q += `&turn=${Math.round(rotation * 10) / 10}`;
+  if (openedSample) {
+    const changed = (on) => cfg.layers.map((lc, k) => k).filter((k) => isLayerVisible(k) === on && !cfg.layers[k].startOff !== on).map((k) => encodeURIComponent(shareName(k))).join(',');
+    const on = changed(true), off = changed(false);
+    if (on) q += `&on=${on}`;
+    if (off) q += `&off=${off}`;
+  }
+  return location.origin + location.pathname + q + (dot ? '&dot=1' : '');
+}
+
+function openShare() {
+  closeToolsMenu();
+  if (!data || mapScale <= 0) return;
+  $('shNote').textContent = openedSample ? 'What the Names tools show is not in the link.' :
+    'Your map is open from a folder on your computer. The link opens the published map at this place, with its own layers.';
+  $('shNote').hidden = !$('shNote').textContent;
+  $('shareDlg').showModal();
+  shareChanged();
+  $('shCopy').focus();
+}
+
+/** The check box: the link in the box, and the dot at the center of the map while the window is open. */
+function shareChanged() {
+  shareDot = $('shDot').checked;
+  $('shLink').value = shareLink(shareDot);
+  invalidate();
+}
+
+function copyShareLink() {
+  const text = $('shLink').value;
+  $('shareDlg').close();
+  const done = () => showTimedNote('The link was copied to the clipboard.\nPaste it into an email or a text message.', 3000, 'Share this view');
+  const oldWay = () => (copyTextOldWay(text) ? done() : showMessage('Share this view', 'The browser did not copy the link.  Copy it from here:\n\n' + text));
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, oldWay);
+  else oldWay();
+}
+
+ui.share.onclick = openShare;
+$('shDot').onchange = shareChanged;
+$('shLink').onfocus = () => $('shLink').select();
+$('shCopy').onclick = copyShareLink;
+$('shCancel').onclick = () => $('shareDlg').close();
+$('shareDlg').querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+$('shareDlg').addEventListener('close', () => { shareDot = false; invalidate(); canvas.focus(); });
+
 // ---- Tools: the drop-down list of Find, Route, Distance and Bookmarks ----
 function openToolsMenu() {
   ui.toolsMenu.hidden = false;
@@ -4998,7 +5109,7 @@ async function openSample(name) {
     showMessage('DrawMap', `The sample data "${name}" cannot be opened: ${err.message}`);
     return;
   }
-  await openFolder(folder);
+  await openFolder(folder, name);
 }
 $('btnSample').onclick = () => openSample('us');
 
@@ -5013,12 +5124,13 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (local && params.has('testdata')) {
-    const m = await import('./testhooks.js?v=21');
+    const m = await import('./testhooks.js?v=22');
     m.install({ openFolder, request, routeRequest, getState, setView, invalidate, makePage });
     return;
   }
   // ?data=<name> opens a sample data set published with the page (e.g. ?data=maine).
   if (params.get('data')) {
+    linkView = readShareLink();
     await openSample(params.get('data'));
     return;
   }
@@ -5110,7 +5222,7 @@ const namesPending = new Map();
 let namesNextId = 1;
 function namesRequest(type, payload) {
   if (!namesWorker) {
-    namesWorker = new Worker(new URL('./namesworker.js?v=21', import.meta.url), { type: 'module' });
+    namesWorker = new Worker(new URL('./namesworker.js?v=22', import.meta.url), { type: 'module' });
     namesWorker.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'progress') { ui.progress.value = m.percent; return; }
@@ -6673,7 +6785,13 @@ function showVersionNotice(date) {
   reload.type = 'button';
   reload.textContent = 'Reload';
   reload.title = 'Load the new version now (the map view is kept)';
-  reload.onclick = () => { saveLastView(); location.reload(); };
+  reload.onclick = () => {
+    linkAt = '';                       // Opened with a link: come back to the view now on the screen, not the link's.
+    saveLastView();
+    const q = new URLSearchParams(location.search);
+    if (!q.has('at')) { location.reload(); return; }
+    location.replace(`${location.pathname}?data=${encodeURIComponent(q.get('data') || '')}`);
+  };
   const later = document.createElement('button');
   later.type = 'button';
   later.textContent = 'Later';

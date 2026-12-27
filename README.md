@@ -14,7 +14,7 @@ first names, and the replacement for an earlier program with the same name. It r
   2. ID; Measure ▸ (Distance, Area by polygon)
   3. Find ▸ (Address…, Street…, Intersection…, Lat-Lon…); Show ▸ (Lat-Lon, Elevation, Google ▸ Map and Street View,
      Area within time limit, Area by time rings, Counts within a box); Route ▸ (Start-Stop, Multi-Stop)
-  4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Markups… and Save or Print Map…
+  4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Markups…, Save or Print Map… and Share this view…
 - the legend, with a check box, a MapTip button and a fold arrow for each layer (drag a row to
   change the drawing order), the scale bar, the scale box (`1" = 4,990 ft`, or `1" = 2.5 mi`
   above 5,280 ft; the scale settings are always in feet), the north arrow and Rotate
@@ -538,6 +538,16 @@ legend, the scale with the north arrow, and the date can each be left off, and a
   per inch, not copied from the screen. Paper has another shape than the window, so a little more map may show at two sides.
 - The legend lists only the layers that are drawn. The scale (`1" =`) is that of the paper: print at actual size (100%).
 - **Save As…** writes a PDF or PNG file, and **Print…** opens the browser's own print window. Nothing is uploaded.
+
+### Share this view
+
+**Tools ▾ → Share this view…** makes a web link that opens the map at the place, scale, rotation and layers now on the screen.
+Check **Mark the center of the map with a dot** to point out the spot, then **Copy link** and paste it into an email or a text message.
+
+- The person who opens the link needs nothing but a browser. Their own saved view and layer choices are not changed.
+- The link does not carry bookmarks, markups, measurements, routes or turned-off colors, or what the Names tools show.
+- With a map opened from a folder on your computer, the link opens the published map at the same place, with its own layers.
+- Anyone who has the link can see which place it shows.
 
 ### Markups (your own points and lines)
 

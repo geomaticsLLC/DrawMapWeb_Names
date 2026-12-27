@@ -392,6 +392,13 @@ select.tight option { padding: 0 4px; }
 #cpInfo, #byInfo { padding: 6px 10px 4px; white-space: pre-wrap; font-size: 0.92em; }
 #cpCanvas, #byCanvas { display: block; width: 100%; flex: 1 1 0; min-height: 0; touch-action: none; cursor: crosshair; border-top: 1px solid #ccc; }
 
+/* Share this view: at the top right, so the dot at the center of the map shows. */
+#shareDlg { width: min(430px, 94vw); box-sizing: border-box; margin: 48px 12px auto auto; }
+#shLink { font: inherit; width: 100%; box-sizing: border-box; padding: 3px 5px; }
+#shNote[hidden] { display: none; }
+#shareDlg p { margin: 0; }
+#noteText { white-space: pre-line; }
+
 /* Save or Print Map: the choices at the left, the preview at the right, the buttons below (Cancel last). */
 #saveMapDlg { width: min(800px, 96vw); max-width: 96vw; box-sizing: border-box; }
 .pgBody { display: flex; gap: 14px; }
