@@ -9,11 +9,11 @@
 // The map image is drawn by a Web Worker (worker.js), OVERSCAN of the map size larger on every
 // side, so dragging shows real map at the edges; the old image is shown moved/scaled meanwhile.
 
-import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=24';
-import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=24';
-import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=24';
-import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=24';
-import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=24';
+import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=25';
+import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=25';
+import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=25';
+import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=25';
+import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=25';
 
 const MARGIN_MM = 6;
 const MAX_ZOOM = 2 ** 20;
@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id);
 // The release number: the ?v=N this file was loaded with (tools/set-version.ps1 raises it); only for loading new files.  The V key shows PUBLISHED.
 const APP_VERSION = new URL(import.meta.url).searchParams.get('v') || '?';
 // When this release was published, YYYYMMDD:HH (written by tools/set-version.ps1): the version people see.
-const PUBLISHED = '20261228:15';
+const PUBLISHED = '20261228:15.1';
 const canvas = $('map');
 let ctx = canvas.getContext('2d');         // Save or Print Map draws on its page meanwhile (see composePage).
 const ui = {
@@ -57,7 +57,7 @@ const ui = {
 };
 
 // ---- Worker requests ----
-const worker = new Worker(new URL('./worker.js?v=24', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=25', import.meta.url), { type: 'module' });
 const pending = new Map();
 let nextId = 1;
 worker.onmessage = (e) => {
@@ -844,58 +844,12 @@ function findItemText(label) {
 }
 
 /**
- * After loading: one "Find <LOOKUP_LABEL>" item at the top of the Tools list per layer with
- * LOOKUP_FIELDS, in LOOKUP_ORDER.  It asks for the name, then lists the matches (indexes are built
- * on first use).
+ * After loading.  DrawMapWeb adds Address..., Street..., Intersection... and other LOOKUP_FIELDS items to the Find list
+ * here; this program's Find has only Lat-Lon..., so the search windows below are not used.
  */
 function setupLookup() {
   found = null;
-  ui.findItems.replaceChildren();
-  lookups = cfg.layers
-    .map((lc, layerIndex) => ({ lc, layerIndex }))
-    .filter((x) => x.lc.lookupFields.length > 0)
-    .sort((a, b) => a.lc.lookupOrder - b.lc.lookupOrder || a.layerIndex - b.layerIndex)
-    .map(({ lc, layerIndex }) => ({
-      layerIndex, order: lc.lookupOrder, label: lc.lookupLabel, fields: lc.lookupFields, search: lc.lookupSearch, sort: lc.lookupSort,
-      suffixField: lc.lookupSuffix, built: null, lastText: '',
-    }));
-  // Find Address (LAYERn_ADDRESS_RANGES) items, placed among the others by ADDRESS_ORDER.
-  cfg.layers.forEach((lc, layerIndex) => {
-    if (lc.address) lookups.push({ layerIndex, order: lc.address.order, label: lc.address.label, address: lc.address, built: null, lastText: '' });
-  });
-  lookups.sort((a, b) => a.order - b.order || a.layerIndex - b.layerIndex || (a.address ? 1 : 0) - (b.address ? 1 : 0));
-  // As DrawMapPC: Address..., Street... and Intersection... always come first (greyed out when the
-  // config file has none); the first address Find goes on Address..., the lookup labelled Street on
-  // Street..., the one labelled Intersection on Intersection...; any other follows them.
-  const fixed = { address: null, street: null, intersection: null };
-  for (const lk of lookups) {
-    const key = lk.address ? 'address' : /^street$/i.test(lk.label) ? 'street' : /^intersection$/i.test(lk.label) ? 'intersection' : null;
-    if (key && !fixed[key]) fixed[key] = lk;
-  }
-  const ordered = [fixed.address, fixed.street, fixed.intersection].map((lk, i) => lk || { placeholder: ['Address', 'Street', 'Intersection'][i] });
-  ordered.push(...lookups.filter((lk) => !Object.values(fixed).includes(lk)));
-  for (const lk of ordered) {
-    if (lk.placeholder) {
-      const btn = Object.assign(document.createElement('button'), {
-        className: 'menuItem', type: 'button', textContent: lk.placeholder + '…', disabled: true, title: 'Not set up in the config file' });
-      btn.dataset.notSetUp = '1';
-      ui.findItems.append(btn);
-      continue;
-    }
-    const isFixed = Object.values(fixed).includes(lk);
-    const btn = Object.assign(document.createElement('button'), {
-      className: 'menuItem toggle', type: 'button', textContent: (isFixed ? (lk.address ? 'Address' : lk.label.replace(/^\w/, (c) => c.toUpperCase())) : lk.label) + '…', disabled: !data,
-      title: lk.address
-        ? 'A house number and street, for example 25 MAIN ST, and the town after a comma if you like.'
-        : lk.search.length > 1
-          ? `Searches ${lk.search.join(' and ')}: one name, or two separated by & for where they meet.`
-          : `Searches ${lk.search[0]}: a name or part of one.`,
-    });
-    btn.setAttribute('role', 'menuitemcheckbox');
-    btn.setAttribute('aria-pressed', 'false');
-    btn.onclick = () => { closeToolsMenu(); askLookup(lk, btn); };
-    ui.findItems.append(btn);
-  }
+  lookups = [];
 }
 
 /**
@@ -2032,7 +1986,7 @@ const routePending = new Map();
 let routeNextId = 1;
 function routeRequest(type, payload) {
   if (!routeWorker) {
-    routeWorker = new Worker(new URL('./routeworker.js?v=24', import.meta.url), { type: 'module' });
+    routeWorker = new Worker(new URL('./routeworker.js?v=25', import.meta.url), { type: 'module' });
     routeWorker.onmessage = (e) => {
       const m = e.data, p = routePending.get(m.id);
       if (!p) return;
@@ -5119,7 +5073,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (local && params.has('testdata')) {
-    const m = await import('./testhooks.js?v=24');
+    const m = await import('./testhooks.js?v=25');
     m.install({ openFolder, request, routeRequest, getState, setView, invalidate, makePage });
     return;
   }
@@ -5217,7 +5171,7 @@ const namesPending = new Map();
 let namesNextId = 1;
 function namesRequest(type, payload) {
   if (!namesWorker) {
-    namesWorker = new Worker(new URL('./namesworker.js?v=24', import.meta.url), { type: 'module' });
+    namesWorker = new Worker(new URL('./namesworker.js?v=25', import.meta.url), { type: 'module' });
     namesWorker.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'progress') { ui.progress.value = m.percent; return; }

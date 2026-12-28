@@ -12,18 +12,14 @@ first names, and the replacement for an earlier program with the same name. It r
 - **Tools ▾**:
   1. Shortcuts…
   2. ID; Measure ▸ (Distance, Area by polygon)
-  3. Find ▸ (Address…, Street…, Intersection…, Lat-Lon…); Show ▸ (Lat-Lon, Google ▸ Map and Street View);
-     Route ▸ (Start-Stop, Multi-Stop)
+  3. Find ▸ (Lat-Lon…); Show ▸ (Lat-Lon, Google ▸ Map and Street View)
   4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Save or Print Map… and Share this view…
 - the legend, with a check box, a MapTip button and a fold arrow for each layer (drag a row to
   change the drawing order), the scale bar, the scale box (`1" = 4,990 ft`, or `1" = 2.5 mi`
   above 5,280 ft; the scale settings are always in feet), the north arrow and Rotate
 - the map view, bookmarks and layer choices are remembered in this browser
 
-An entry is gray when the map has nothing for it. With the US data these are Address, Street and Intersection (no layer has
-their settings) and Route (no road network). They work with your own data
-that has them, as in [DrawMapWeb](https://github.com/geomaticsLLC/DrawMapWeb). Find ▸ Lat-Lon takes any latitude up to
-90 and any west longitude.
+Find ▸ Lat-Lon takes any latitude up to 90 and any west longitude.
 
 It is published at **https://geomaticsllc.github.io/DrawMapWeb_Names/**. The US data opens straight away with
 `https://geomaticsllc.github.io/DrawMapWeb_Names/?data=us`.
@@ -503,7 +499,7 @@ Bookmarks are kept between sessions:
 **Tools ▾ → Save or Print Map…** puts the map on a page of Letter, Legal or Tabloid paper, wide or tall. The title, the
 legend, the scale with the north arrow, and the date can each be left off, and a preview shows the page.
 
-- The page shows everything in the map window, with routes and measurements. It is drawn again at 300 dots
+- The page shows everything in the map window, with measurements. It is drawn again at 300 dots
   per inch, not copied from the screen. Paper has another shape than the window, so a little more map may show at two sides.
 - The legend lists only the layers that are drawn. The scale (`1" =`) is that of the paper: print at actual size (100%).
 - **Save As…** writes a PDF or PNG file, and **Print…** opens the browser's own print window. Nothing is uploaded.
@@ -514,7 +510,7 @@ legend, the scale with the north arrow, and the date can each be left off, and a
 Check **Mark the center of the map with a dot** to point out the spot, then **Copy link** and paste it into an email or a text message.
 
 - The person who opens the link needs nothing but a browser. Their own saved view and layer choices are not changed.
-- The link does not carry bookmarks, measurements, routes or turned-off colors, or what the Names tools show.
+- The link does not carry bookmarks, measurements or turned-off colors, or what the Names tools show.
 - With a map opened from a folder on your computer, the link opens the published map at the same place, with its own layers.
 - Anyone who has the link can see which place it shows.
 
@@ -550,57 +546,6 @@ Notes:
 - In the Google Maps phone app, touch and hold a spot: its coordinates appear in the search box
   at the top, and a tap on them in the panel below copies them.
 
-### Find a name (LOOKUP_FIELDS)
-
-`LAYERn_LOOKUP_FIELDS=StreetName,LCity` adds an item with its label (for example **Street…**) to the **Tools ▾ → Find ▸** list (Windows, web and the phone version); every layer with this
-setting gets its own item. Choose it, type a name, or part of one, and press Enter. Case is ignored and names that start with the text are listed
-first. One match zooms straight to it; several open a list showing every field named and the
-number of features. Click a row to zoom to it. The features found are highlighted in yellow
-until Esc or the next Find. Each index is built from its .DBF file at its first Find.
-
-| Setting | Meaning |
-|---|---|
-| `LAYERn_LOOKUP_FIELDS` | Fields listed for each match, e.g. `RD1,RD2,TOWN`. |
-| `LAYERn_LOOKUP_SEARCH` | Which of them are searched, e.g. `RD1,RD2` (default: the first). With two or more, `MAIN ST & ELM ST` finds where the two roads meet. |
-| `LAYERn_LOOKUP_SORT` | Fields the match list is sorted by, e.g. `TOWN` (default: names that start with the text first). |
-| `LAYERn_LOOKUP_LABEL` | The menu item's label, e.g. `Intersection` gives **Intersection…** (default: the first field). |
-| `LAYERn_LOOKUP_ORDER` | The item's position in the menu, 1 = top (default: the layer number). |
-
-### Find Address (ADDRESS_RANGES)
-
-A line layer with house-number ranges gets an **Address…** item in the **Tools ▾ → Find ▸** list (Windows, web and the phone version):
-
-```
-LAYER2_ADDRESS_RANGES=L_ADD_FROM,L_ADD_TO,R_ADD_FROM,R_ADD_TO
-LAYER2_ADDRESS_STREET=STREETNAME,SUFFIX
-LAYER2_ADDRESS_TOWN=LCITY
-LAYER2_ADDRESS_ORDER=3
-```
-
-| Setting | Meaning |
-|---|---|
-| `LAYERn_ADDRESS_RANGES` | The four number fields: left from, left to, right from, right to. Left and right are as seen looking from the line's first point to its last (the usual E911 convention). |
-| `LAYERn_ADDRESS_STREET` | The street name fields, joined with spaces (`MAIN` + `ST` = `MAIN ST`). |
-| `LAYERn_ADDRESS_TOWN` | The town field (optional). With it, `25 MAIN ST, AUG` finds the town that starts with `AUG`. |
-| `LAYERn_ADDRESS_LABEL` | The menu item's label (default: `Address`). |
-| `LAYERn_ADDRESS_ORDER` | The item's position in the menu, 1 = top (default: the layer number). |
-
-An exact street name comes before names that only start with or contain the text. When the
-number is in no range, the message gives the street's lowest and highest numbers.
-
-### Street suffixes (STREET_SUFFIX_FILE)
-
-```
-STREET_SUFFIX_FILE=Street_Suffixes.csv
-LAYER2_LOOKUP_FIELDS=StreetName,Suffix,LCity
-LAYER2_LOOKUP_SUFFIX=Suffix
-```
-
-| Setting | Meaning |
-|---|---|
-| `STREET_SUFFIX_FILE` | A CSV file whose first row names the columns `SUFFIX` and `VALUE` (for example `ST,STREET`). Find ▸ Address, and the other Find boxes with `LOOKUP_SUFFIX`, get a **List of Suffixes** button: it lists the suffixes, and clicking one puts it at the end of the street (replacing a suffix or full name already there). A full name typed, such as `MAIN STREET`, is searched as `MAIN ST`. The web version looks for the file by name in the opened folder; the Windows version takes a relative path from the configuration file's folder. |
-| `LAYERn_LOOKUP_SUFFIX` | A suffix field searched together with the first search field, so `MAIN ST` finds StreetName `MAIN` with Suffix `ST`. It must also be in `LOOKUP_FIELDS`. |
-
 ## Files
 
 | File | Purpose |
@@ -612,7 +557,7 @@ LAYER2_LOOKUP_SUFFIX=Suffix
 | `js/config.js` | Reads `DrawMap_Names.cfg`, with the same keys and checks as the Windows program. |
 | `js/savemap.js` | Save or Print Map: the paper sizes and the PDF file. |
 | `js/areatools.js` | Area by polygon, and reading a latitude and longitude. |
-| `js/routing.js`, `js/routeworker.js` | The road network: Route. In their own Web Worker. |
+| `js/routing.js`, `js/routeworker.js` | The road network of DrawMapWeb. Not used by this program, which has no Route. |
 | `js/geo.js` | UTM, Web Mercator and State Plane to Lat/Lon, and geodetic distance. |
 | `js/sources.js` | Folder access and remembering the folder between visits. |
 | `js/keep.js` | Keeps the published data files in the browser for the next visit. |

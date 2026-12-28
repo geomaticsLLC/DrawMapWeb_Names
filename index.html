@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="published" content="20261228:15">
+  <meta name="published" content="20261228:15.1">
   <title>DrawMap Names</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ffffcc'/%3E%3Cpath d='M1 12 L6 6 L10 9 L15 3' stroke='gray' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='6' cy='6' r='1.6' fill='red'/%3E%3Ccircle cx='10' cy='9' r='1.6' fill='red'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/app.css?v=24">
+  <link rel="stylesheet" href="css/app.css?v=25">
 </head>
 <body>
   <div id="toolbar" role="toolbar" aria-label="Map tools">
@@ -24,9 +24,9 @@
     <button data-pan="0,-1" title="Move the view down (south)" disabled>&#9660; D</button>
     <button id="btnPrev" title="Show the previous map view again" disabled>&#9664; Prev</button>
     <button id="btnNext" title="Go forward again to the view shown before Prev" disabled>Next &#9654;</button>
-    <!-- Tools: the list of DrawMapPC: Shortcuts..., | ID, Measure >, | Find >, Show >, Route >, | MapTips > (when a layer has MAPTIP), Bookmarks..., Save or Print Map..., Share this view....  The MapTips items are added by app.js.  The Find items are added by app.js. -->
+    <!-- Tools: the list of DrawMapPC: Shortcuts..., | ID, Measure >, | Find >, Show >, | MapTips > (when a layer has MAPTIP), Bookmarks..., Save or Print Map..., Share this view....  The MapTips items are added by app.js.  Find has only Lat-Lon.... -->
     <span class="menuWrap" id="toolsWrap">
-      <button id="btnTools" class="id" aria-haspopup="menu" aria-expanded="false" title="Shortcuts, ID, Measure, Find, Show (with Google), Route, MapTips, Bookmarks, Save or Print Map and Share this view" disabled>Tools &#9662;</button>
+      <button id="btnTools" class="id" aria-haspopup="menu" aria-expanded="false" title="Shortcuts, ID, Measure, Find, Show (with Google), MapTips, Bookmarks, Save or Print Map and Share this view" disabled>Tools &#9662;</button>
       <div id="toolsMenu" class="dropMenu" role="menu" hidden>
         <button id="btnShortcuts" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="The keyboard shortcuts, in a panel that stays open (move it by its title bar; Cancel closes it) (key ?)" disabled>Shortcuts&hellip;</button>
         <hr class="menuSep" role="separator">
@@ -42,8 +42,7 @@
         <div class="subWrap">
           <button class="menuItem subHead" type="button" aria-haspopup="menu">Find</button>
           <div class="subMenu" role="menu">
-            <div id="findItems"></div>
-            <hr class="menuSep" role="separator">
+            <div id="findItems" hidden></div>
             <button id="btnLatLon" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Go to a latitude and longitude (or a pasted Google Maps address)" disabled>Lat-Lon&hellip;</button>
           </div>
         </div>
@@ -58,13 +57,6 @@
                 <button id="btnStreetView" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Then left-click a street on the map: Google Street View opens in a new tab there" disabled>Street View</button>
               </div>
             </div>
-          </div>
-        </div>
-        <div class="subWrap">
-          <button class="menuItem subHead" type="button" aria-haspopup="menu">Route</button>
-          <div class="subMenu" role="menu">
-            <button id="btnRoute" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Fastest route: left-click the start, then the stop" disabled>Start-Stop</button>
-            <button id="btnMultiStop" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Fastest route: left-click the start, then each stop; right-click finishes the route" disabled>Multi-Stop</button>
           </div>
         </div>
         <hr class="menuSep" role="separator">
@@ -87,6 +79,8 @@
 
   <!-- Not in this program's Tools list, never shown: js/app.js, made from the one of DrawMapWeb, still looks for them. -->
   <div hidden>
+    <button id="btnRoute" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Fastest route: left-click the start, then the stop" disabled>Start-Stop</button>
+    <button id="btnMultiStop" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Fastest route: left-click the start, then each stop; right-click finishes the route" disabled>Multi-Stop</button>
     <button id="btnElevation" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Click spots on the map: the height of each is listed, read from the contours (needs a contour layer)" disabled>Elevation</button>
     <button id="btnDriveTime" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Area within time limit: loading the road network..." disabled>Area within time limit</button>
     <button id="btnRings" class="menuItem toggle" role="menuitemcheckbox" aria-pressed="false" title="Area by time rings: loading the road network..." disabled>Area by time rings</button>
@@ -381,6 +375,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=24"></script>
+  <script type="module" src="js/app.js?v=25"></script>
 </body>
 </html>
