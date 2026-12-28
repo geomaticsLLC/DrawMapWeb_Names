@@ -9,11 +9,11 @@
 // The map image is drawn by a Web Worker (worker.js), OVERSCAN of the map size larger on every
 // side, so dragging shows real map at the edges; the old image is shown moved/scaled meanwhile.
 
-import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=22';
-import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=22';
-import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=22';
-import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=22';
-import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=22';
+import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=23';
+import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=23';
+import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=23';
+import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=23';
+import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=23';
 
 const MARGIN_MM = 6;
 const MAX_ZOOM = 2 ** 20;
@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id);
 // The release number: the ?v=N this file was loaded with (tools/set-version.ps1 raises it); only for loading new files.  The V key shows PUBLISHED.
 const APP_VERSION = new URL(import.meta.url).searchParams.get('v') || '?';
 // When this release was published, YYYYMMDD:HH (written by tools/set-version.ps1): the version people see.
-const PUBLISHED = '20261227:05';
+const PUBLISHED = '20261228:06';
 const canvas = $('map');
 let ctx = canvas.getContext('2d');         // Save or Print Map draws on its page meanwhile (see composePage).
 const ui = {
@@ -57,7 +57,7 @@ const ui = {
 };
 
 // ---- Worker requests ----
-const worker = new Worker(new URL('./worker.js?v=22', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=23', import.meta.url), { type: 'module' });
 const pending = new Map();
 let nextId = 1;
 worker.onmessage = (e) => {
@@ -375,7 +375,7 @@ function laterLayerLoaded(m) {
 }
 
 function resetMap() {
-  closeNamesMenu();
+  showNamesMenu(false);
   resetNames();
   setRouteMode(false);
   clearRoute();
@@ -484,6 +484,7 @@ function setZoom(z) {
   for (const b of [ui.shortcuts, ui.full, ui.zoomWindow, ui.drag, ui.id, ui.tools, ui.measure, ui.area, ui.count, ui.latLon, ui.copyLatLon, ui.bookmarks, ui.markups, ui.saveMap, ui.share, ui.google, ui.streetView, ...ui.pans]) b.disabled = !loaded;
   for (const b of ui.findItems.querySelectorAll('button')) b.disabled = !loaded || !!b.dataset.notSetUp;
   for (const b of [ui.names, ui.firstName, ui.least, ui.most, ui.moves, ui.top, ui.compare, ui.birth, ui.part, ui.news]) b.disabled = !loaded || nameLayer < 0;   // They need LAYERn_NAMES_FILE.
+  if (ui.names.disabled) showNamesMenu(false);
   ui.elevation.disabled = !loaded || profileLayer() < 0;        // Elevation needs a contour layer.
   for (const b of [ui.route, ui.multiStop, ui.driveTime, ui.rings]) b.disabled = !(loaded && routeReady);
   recordView();
@@ -1794,7 +1795,7 @@ function updateMeasureLive() {
     ui.measureLive.textContent = `To cursor:  ${bearing}, ${feetAndMiles(feet)}    Total:  ${feetAndMiles(measureTotalFeet + feet)}`;
   }
   ui.measureLive.style.top = (ui.prompt.offsetTop + ui.prompt.offsetHeight + 8) + 'px';
-  ui.measureLive.style.left = ($('nameButtons').offsetLeft + $('nameButtons').offsetWidth + 8) + 'px';      // Beside the Names list's button.
+  ui.measureLive.style.left = ($('nameButtons').offsetLeft + $('nameButtons').offsetWidth + 8) + 'px';      // Beside the Names list.
   ui.measureLive.hidden = false;
 }
 
@@ -2032,7 +2033,7 @@ const routePending = new Map();
 let routeNextId = 1;
 function routeRequest(type, payload) {
   if (!routeWorker) {
-    routeWorker = new Worker(new URL('./routeworker.js?v=22', import.meta.url), { type: 'module' });
+    routeWorker = new Worker(new URL('./routeworker.js?v=23', import.meta.url), { type: 'module' });
     routeWorker.onmessage = (e) => {
       const m = e.data, p = routePending.get(m.id);
       if (!p) return;
@@ -2972,7 +2973,6 @@ canvas.addEventListener('wheel', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.querySelector('dialog[open]:modal')) return;   // A modal box handles its own Esc.
   if (!ui.toolsMenu.hidden) closeToolsMenu();
-  else if (!ui.namesMenu.hidden) closeNamesMenu();
   else if (rotateMode) setRotateMode(false);
   else if (markupMode) setMarkupMode(false);          // Cancels the markup being made; the next Esc closes Manage Markups.
   else if (toolWin || nameListOpen() || compareOpen() || birthOpen()) { closeToolWin(); closeNameList(); closeCompare(); closeBirth(); }   // First Name, Find, Bookmarks, Markups; Least or Most popular; Compare names.
@@ -2997,8 +2997,8 @@ document.addEventListener('keydown', (e) => {
 // Each key does what its button does (nothing while that button is grayed out).  Not taken
 // while typing in a box, with Ctrl, Alt or Cmd held, or while a box (dialog) is open.
 const SHORTCUT_HELP = [
-  ['F', 'Full Extent'], ['+ or =', 'Zoom In'], ['-', 'Zoom Out'], ['Arrows', 'Pan left, right, up, down'],
-  ['P / N', '<Prev / Next>'], ['W', 'Window'], ['D', 'Drag'], ['I', 'ID'], ['T', 'MapTips all on, or all off'],
+  ['F', 'Full: the whole map'], ['+ or =', 'Zoom in'], ['-', 'Zoom out'], ['Arrows', 'Pan left, right, up, down'],
+  ['P / N', 'Prev / Next'], ['W', 'Window'], ['D', 'Drag'], ['I', 'ID'], ['T', 'MapTips all on, or all off'],
   ['L', 'Hide or show the legend'], ['O', "Layers back in the configuration file's order"], ['B', 'Bookmarks...'], ['M', 'Markups...'], ['Backspace', 'Take back the last point while measuring'], ['Esc', 'End the tool in use'], ['V', 'Show the version'], ['?', 'Show or close this list'],
 ];
 
@@ -3115,12 +3115,12 @@ ui.driveTime.onclick = () => chooseDrive(false);
 ui.rings.onclick = () => chooseDrive(true);
 $('showCancel').onclick = endShowTool;
 $('showClose').onclick = endShowTool;
-// Choosing a tool (Window, Drag, or a tool in the Tools list) ends the other tools; its own click
+// Choosing a tool (Window, Drag, ID, or a tool in the Tools list) ends the other tools; its own click
 // (handled first) turned it on or off.  Zoom, pan, <Prev Next> and Launch Google Map do not.
 $('toolbar').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const isTool = b === ui.zoomWindow || b === ui.drag ||
+  const isTool = b === ui.zoomWindow || b === ui.drag || b === ui.id ||
     (b.closest('#toolsMenu') && b !== ui.google && !b.classList.contains('subHead') && !b.closest('#mapTipItems') && b !== ui.shortcuts && b !== ui.saveMap && b !== ui.share);
   if (isTool) endOtherTools(b);
 });
@@ -4473,20 +4473,16 @@ for (const b of ui.toolsMenu.querySelectorAll(':scope > button, .subMenu > butto
   const list = b.parentElement;
   b.addEventListener('pointerenter', () => { for (const o of list.querySelectorAll('.subWrap.open')) o.classList.remove('open'); });
 }
-// ---- Names: the drop-down list on the map (as DrawMapPC_Names).  A check mark shows which windows are open. ----
-function closeNamesMenu() {
-  ui.namesMenu.hidden = true;
-  ui.names.setAttribute('aria-expanded', 'false');
+// ---- Names: check boxes on the map (as DrawMapPhone_Names), shown and hidden by the Names button.  The checked ones are the windows that are open. ----
+function showNamesMenu(shown) {
+  ui.namesMenu.hidden = !shown;
+  ui.names.setAttribute('aria-expanded', String(shown));
 }
 ui.names.onclick = () => {
-  if (!ui.namesMenu.hidden) { closeNamesMenu(); return; }
   closeToolsMenu();
-  ui.namesMenu.hidden = false;
-  ui.names.setAttribute('aria-expanded', 'true');
-  ui.names.focus();                    // Esc then closes the list, not the window that is open.
+  showNamesMenu(ui.namesMenu.hidden);
+  canvas.focus();                      // The map keeps the keyboard.
 };
-ui.namesMenu.addEventListener('click', (e) => { if (e.target.closest('button')) closeNamesMenu(); });      // The entry's own click opened or closed its window.
-document.addEventListener('pointerdown', (e) => { if (!ui.namesMenu.hidden && !e.target.closest('#nameButtons')) closeNamesMenu(); }, true);
 
 ui.tools.onclick = () => {
   if (!data) return;
@@ -5124,7 +5120,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (local && params.has('testdata')) {
-    const m = await import('./testhooks.js?v=22');
+    const m = await import('./testhooks.js?v=23');
     m.install({ openFolder, request, routeRequest, getState, setView, invalidate, makePage });
     return;
   }
@@ -5222,7 +5218,7 @@ const namesPending = new Map();
 let namesNextId = 1;
 function namesRequest(type, payload) {
   if (!namesWorker) {
-    namesWorker = new Worker(new URL('./namesworker.js?v=22', import.meta.url), { type: 'module' });
+    namesWorker = new Worker(new URL('./namesworker.js?v=23', import.meta.url), { type: 'module' });
     namesWorker.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'progress') { ui.progress.value = m.percent; return; }
@@ -5245,7 +5241,7 @@ function setupNames() {
   nameLayer = cfg.layers.findIndex((lc, k) => lc.namesFile && lc.namesDesc && /^POLYGON/.test(data.layers[k].shapeType));
   const why = nameLayer >= 0 ? ''
     : cfg.layers.some((lc) => lc.namesFile) ? 'The layer with NAMES_FILE must be a polygon layer of states' : 'Not set up in the config file (LAYERn_NAMES_FILE)';
-  ui.names.title = why || 'First names: maps, lists and charts of how popular they are';
+  ui.names.title = why || 'Show or hide the first names tools, on the map: Name, Least and Most popular, Compare and more';
   ui.firstName.title = why || 'Shade the states by how popular a first name is; point at a state for its figures, click it for its trend';
   ui.least.title = why || 'List the names and their number of babies, the fewest first';
   ui.most.title = why || 'List the names and their number of babies, the most first';
@@ -5316,6 +5312,7 @@ async function openFirstName() {
   $(nameSex === NAME_GIRLS ? 'fnGirls' : 'fnBoys').checked = true;
   $('fnShow').selectedIndex = nameShow;
   for (const id of ['fnFrom', 'fnTo', 'fnGo']) $(id).disabled = true;
+  updateOriginButton();
   $('fnFrom').value = nameLastFrom;
   $('fnTo').value = nameLastTo;
   $('fnInfo').textContent = 'Reading the names file...';
@@ -5940,6 +5937,135 @@ $('fnPanel').addEventListener('keydown', (e) => {            // Not map shortcut
     findName(true);
   }
 });
+// ---- Origin: where the name in the First Name window comes from, and its history (as DrawMapPC_Names) ----
+// Read from Wikipedia's article about the name, or when it has none from the name's entry in Wiktionary.  Nothing is
+// asked for until Origin is clicked; then only the name is sent.
+const ORIGIN_MAX_NAMES = 4;             // Of names joined with +: the first ones.
+const ORIGIN_MAX_SECTION = 3000;        // Characters shown of one section; the link has the rest.
+const ORIGIN_SHORT = 300;               // A Wikipedia text shorter than this gets the Wiktionary entry too.
+const originFound = new Map();          // name -> what was found, for this visit.
+let originSeq = 0;
+
+/** A page's text from the wiki at site ('wikipedia', 'wiktionary'). */
+async function wikiPages(site, params) {
+  const url = `https://en.${site}.org/w/api.php?` + new URLSearchParams({
+    action: 'query', format: 'json', formatversion: '2', redirects: '1', explaintext: '1', origin: '*', ...params });
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const r = await fetch(url, { signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'HTTP ' + r.status);
+    const q = (await r.json()).query || {};
+    return { pages: q.pages || [], moved: new Map([...(q.normalized || []), ...(q.redirects || [])].map((m) => [m.from, m.to])) };
+  } finally { clearTimeout(timer); }
+}
+
+/** An extract as [{ head, level, text }]; the part before the first heading has head ''. */
+function wikiSections(extract) {
+  const out = [{ head: '', level: 1, lines: [] }];
+  for (const line of extract.split('\n')) {
+    const m = /^(=+) *(.*?) *\1$/.exec(line.trim());
+    if (m) out.push({ head: m[2], level: m[1].length, lines: [] });
+    else if (line.trim()) out[out.length - 1].lines.push(line.trim());
+  }
+  return out.map((s) => {
+    // Take out what is left of a pronunciation, "(; Hebrew", and a last line that only leads to a list of people.
+    while (s.lines.length && /:$/.test(s.lines[s.lines.length - 1])) s.lines.pop();
+    let text = s.lines.join('\n').replace(/\( *[,;] */g, '(').replace(/ ?\(\s*\)/g, '');
+    if (text.length > ORIGIN_MAX_SECTION) text = text.slice(0, text.lastIndexOf(' ', ORIGIN_MAX_SECTION)) + ' ...';
+    return { head: s.head, level: s.level, text };
+  });
+}
+
+const ORIGIN_HEADS = /etymolog|origin|histor|meaning|derivation|background|usage|popularity|cultural influence/i;
+const GIVEN_NAME = /\b(given|first|personal|christian|(fe)?male|feminine|masculine|unisex|boy'?s|girl'?s)\b[^.\n]{0,40}\bnames?\b/i;
+
+/** What the wikis tell about a name: [{ parts: [{ head, text }], title, url, site }], empty when neither tells. */
+async function findOrigin(name, variants = true) {
+  if (originFound.has(name)) return originFound.get(name);
+  const found = [];
+  const asked = [`${name} (given name)`, `${name} (name)`, name];
+  const w = await wikiPages('wikipedia', { titles: asked.join('|'), prop: 'extracts|description|pageprops', ppprop: 'disambiguation', exintro: '1', exlimit: '3' });
+  for (const t of asked) {
+    let to = t;
+    for (let i = 0; i < 3 && w.moved.has(to); i++) to = w.moved.get(to);
+    const p = w.pages.find((x) => x.title === to);
+    if (!p || p.missing || p.pageprops || !p.extract) continue;                              // Not there, or a list of what the word can mean.
+    if (!GIVEN_NAME.test((p.description || '') + '\n' + p.extract.slice(0, 400)) && !/^name list$/i.test(p.description || '')) continue;    // Brooklyn the place.
+    const full = (await wikiPages('wikipedia', { titles: p.title, prop: 'extracts' })).pages[0];
+    const parts = [];
+    let under = 0;                                           // The level of the section being taken: what is below it goes along.
+    wikiSections((full && full.extract) || p.extract).forEach((s, i) => {
+      if (s.level <= under) under = 0;
+      if (!under && i > 0 && s.level === 2 && ORIGIN_HEADS.test(s.head)) under = s.level;
+      if ((i === 0 || under) && s.text) parts.push({ head: s.head, text: s.text });
+    });
+    if (parts.length) found.push(originSource('Wikipedia', p.title, parts));
+    break;
+  }
+  let same = '';                                             // The main spelling, when the entry only names that.
+  if (!found.length || found[0].parts.reduce((n, p) => n + p.text.length, 0) < ORIGIN_SHORT) {
+    const p = (await wikiPages('wiktionary', { titles: name, prop: 'extracts' })).pages[0];
+    const parts = [];
+    let english = false, etym = '';
+    for (const s of wikiSections((p && p.extract) || '')) {
+      if (s.level === 2) { english = s.head === 'English'; etym = ''; }
+      else if (english && /^Etymology/.test(s.head)) etym = s.text;
+      else if (english && s.head === 'Proper noun') {
+        const variant = /\b(?:spelling|form|variant) of (?:the (?:given )?name )?([A-Z][\p{L}'-]+)/u.exec(s.text);
+        if (!GIVEN_NAME.test(s.text) && !variant) continue;
+        if (etym) parts.push({ head: 'Etymology', text: etym });
+        parts.push({ head: 'Meaning', text: s.text });
+        if (variant && !same) same = variant[1];
+        etym = '';
+      }
+    }
+    if (parts.length) found.push(originSource('Wiktionary', p.title, parts));
+  }
+  if (same && same !== name && variants && !found.some((f) => f.site === 'Wikipedia')) found.push(...await findOrigin(same, false));
+  if (variants) originFound.set(name, found);
+  return found;
+}
+
+function originSource(site, title, parts) {
+  return { site, title, parts, url: `https://en.${site.toLowerCase()}.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` };
+}
+/** The names typed that can be looked up, not Mar* or *lyn; all small or all capital letters become Mary. */
+function originNames() {
+  const names = $('fnText').value.split(/[+,]/).map((t) => t.trim()).filter((t) => t && !t.includes('*'));
+  return [...new Set(names.map((t) => (t === t.toLowerCase() || t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[-' ])\p{L}/gu, (m) => m.toUpperCase()) : t)))];
+}
+function updateOriginButton() { $('fnOrigin').disabled = originNames().length === 0; }
+$('fnText').addEventListener('input', updateOriginButton);
+
+$('fnOrigin').onclick = async () => {
+  const names = originNames().slice(0, ORIGIN_MAX_NAMES), seq = ++originSeq, box = $('originText');
+  const add = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; box.append(e); return e; };
+  $('originTitle').textContent = 'Origin of ' + names.join(', ');
+  box.replaceChildren();
+  add('p', 'Looking it up...');
+  $('originDlg').showModal();
+  box.scrollTop = 0;
+  const results = [];
+  for (const n of names) {                                   // One after another: Wikipedia turns away many questions at once.
+    try { results.push({ n, found: await findOrigin(n) }); } catch (err) { results.push({ n, err }); }
+    if (seq !== originSeq) return;                           // Closed, or another name.
+  }
+  box.replaceChildren();
+  for (const { n, found, err } of results) {
+    if (names.length > 1) add('h3', n);
+    if (err) add('p', err.message === 'busy' ? 'Wikipedia is busy.  Wait a few seconds and click Origin again.' : 'Wikipedia cannot be reached.  Origin needs an internet connection.');
+    else if (!found.length) add('p', `Neither Wikipedia nor Wiktionary tells where the name ${n} comes from.  Newer and rarer names, and unusual spellings, often are not there: try a more common spelling.`);
+    else for (const f of found) {
+      for (const p of f.parts) { if (p.head) add('h3', p.head); add('p', p.text); }
+      const from = add('p', 'From ', 'note'), a = document.createElement('a');
+      a.href = f.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = `${f.site}: ${f.title}`;
+      from.append(a, ' (license CC BY-SA 4.0), shortened.');
+    }
+  }
+  box.scrollTop = 0;
+};
+$('originDlg').addEventListener('close', () => { originSeq++; });
 $('fnGirls').onchange = $('fnBoys').onchange = () => findName(false);
 $('fnShow').onchange = () => findName(false);
 for (const win of ['fn', 'nl', 'cp']) {
@@ -6232,6 +6358,7 @@ async function showListedName(name) {
     if (nameListAt < 0 ? name !== partTitle() : nameListRows[nameListAt].name !== name) return;    // Another row was chosen meanwhile.
   }
   $('fnText').value = name;
+  updateOriginButton();
   $($('nlGirls').checked ? 'fnGirls' : 'fnBoys').checked = true;
   if (nameListOpen()) (nameListAt < 0 ? $('nlStart').value ? $('nlStart') : $('nlEnd') : $('nlList')).focus();
   await findName(true, $('nlPlace').selectedIndex > 0 ? $('nlPlace').selectedIndex - 1 : NAME_ALL_STATES);

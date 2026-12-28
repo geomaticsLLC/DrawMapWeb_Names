@@ -5,13 +5,13 @@ first names, and the replacement for an earlier program with the same name. It r
 `DrawMap_Names.txt`) and has the names tools of the Windows program and the whole Tools menu of DrawMapWeb:
 
 - **Name**, **Least popular**, **Most popular**, **Compare names**, **Birth year**, **Starts / Ends with**,
-  **Rising / Falling**, **New / Vanished** and **Top name by state**, in the drop-down list **Names ▾** on the map at its
-  upper left corner (see [First names](#first-names-names_file) below)
-- Full Extent, Zoom In, Zoom Out, the pan buttons, &lt;Prev and Next&gt;, Window (zoom to a window)
-  and Drag; the mouse wheel zooms and dragging moves the map
+  **Rising / Falling**, **New / Vanished** and **Top name by state**, check boxes on the map at its upper left corner,
+  which the **Names ▾** button shows and hides (see [First names](#first-names-names_file) below)
+- Full (the whole map), + and − (zoom), ◀ Prev and Next ▶, the pan buttons, Window (zoom to a window), Drag
+  and ID; the mouse wheel zooms and dragging moves the map
 - **Tools ▾**:
   1. Shortcuts…
-  2. ID; Measure ▸ (Distance, Area by polygon)
+  2. Measure ▸ (Distance, Area by polygon)
   3. Find ▸ (Address…, Street…, Intersection…, Lat-Lon…); Show ▸ (Lat-Lon, Elevation, Google ▸ Map and Street View,
      Area within time limit, Area by time rings, Counts within a box); Route ▸ (Start-Stop, Multi-Stop)
   4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Markups…, Save or Print Map… and Share this view…
@@ -65,8 +65,8 @@ LAYER1_NAMES_FIELD=STATE
 
 The file is read once a visit, the first time an entry of the **Names ▾** list is chosen.
 
-A check mark in the list shows which windows are open; choosing that entry again closes its window. Esc, or a click beside
-the list, closes the list. It is gray when no layer has a `NAMES_FILE`.
+The checked boxes are the windows that are open; click one again to close its window. The list stays on the map until you
+click **Names ▾** again. The button is gray when no layer has a `NAMES_FILE`.
 
 **Name** opens the First Name window: a name (spellings joined with `+` are added together), Girls or
 Boys, the years (2000 to 2025 at first) and what to shade by: Number of babies (at first), Babies per 10,000 or
@@ -75,6 +75,10 @@ at the center of the map. The chart follows the map to the state now at the cent
 state: then it holds the states you click, up to six, and a click on one of them takes it off. Its key
 gives each state's babies in the years shown, for example `TX (1,234)`. **Clear** empties it and **Save CSV…** downloads the
 figures. Drag its lower right corner to resize it. Resting the mouse on a state shows its figures.
+
+**Origin**, beside **Show**, tells where the name in the box comes from and its history: the start of Wikipedia's article about the
+name and its sections on origin and use, or the name's entry in Wiktionary. Only the name is sent there, and only when **Origin** is
+clicked. Newer and rarer names often are not there. It needs an internet connection.
 
 **Least popular** and **Most popular** list every name with its number of babies, the fewest or the most
 first, for the years in the list's own boxes. They start as the years of the First Name window, and a change
@@ -177,11 +181,11 @@ web: this browser). **Cancel**, choosing Shortcuts… again, or `?` closes it.
 
 | Key | Does |
 |---|---|
-| `F` | Full Extent |
-| `+` or `=` | Zoom In |
-| `-` | Zoom Out |
+| `F` | Full |
+| `+` or `=` | + (zoom in) |
+| `-` | − (zoom out) |
 | Arrow keys | Pan left, right, up, down |
-| `P` / `N` | &lt;Prev / Next&gt; |
+| `P` / `N` | Prev / Next |
 | `W` | Window |
 | `D` | Drag |
 | `I` | ID |
@@ -485,7 +489,7 @@ greater than 0, and `MIN_SCALE` must be less than `MAX_SCALE`.
 Use **Tools ▾ → Bookmarks…** to save a map view under a name and go back to it later. All versions have it.
 
 - **New…** saves the map view now on the screen. Type a name and press Enter. If that name is already in use (capital letters don't count), DrawMap asks before replacing the old view. **Mark Here** saves the view under the next number and marks the center of the map with that number.
-- Click a name in the list to zoom to that view. You can go back with **&lt;Prev**.
+- Click a name in the list to zoom to that view. You can go back with **Prev**.
 - To delete a bookmark, click its name, then **Delete**, and answer OK (Windows: Yes). On the phone, tap the **✕** next to its name, then **Delete?**.
 
 Bookmarks are kept between sessions:
@@ -555,7 +559,7 @@ Check **Mark the center of the map with a dot** to point out the spot, then **Co
 
 - **New…** asks for **Point** or **Line** and the text. Then click the map: a point is one click; a line is a click for each of its points, then a right-click to finish. Esc cancels. The latitude and longitude of the points and the map scale on the screen are saved with it.
 - Every markup is drawn on the map in magenta, with its text beside the point or the middle of the line.
-- Click a markup in the list to center the map on it at the scale it was made at. You can go back with **&lt;Prev**.
+- Click a markup in the list to center the map on it at the scale it was made at. You can go back with **Prev**.
 - **Delete** removes the markup picked in the list, after you answer OK (Windows: Yes).
 
 | Version | Where markups are kept |

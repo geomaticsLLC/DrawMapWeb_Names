@@ -29,21 +29,21 @@ body {
   min-height: 24px;
 }
 #toolbar .tbrow + .tbrow { border-top: 1px solid #e2e2e2; }
-#toolbar button {
-  font: inherit;
-  padding: 3px 7px;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: transparent;
-  cursor: pointer;
-}
-#toolbar button:hover:not(:disabled) { background: #e3eefa; border-color: #a7c4e6; }
+/* Joined buttons in a white box with rounded corners, as in DrawMapPhone_Names. */
+.btnRow { display: flex; flex-wrap: wrap; border: 1px solid #888; border-radius: 5px; background: #fff; }
+.btnRow > * + * { border-left: 1px solid #bbb !important; }
+#toolbar button { font: inherit; font-size: 13px; min-height: 30px; padding: 3px 10px; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+#toolbar button.icon { min-width: 34px; font-size: 16px; line-height: 1; }
+#toolbar .btnRow > :first-child, #toolbar .btnRow > :first-child > button { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+#toolbar .btnRow > :last-child, #toolbar .btnRow > :last-child > #btnTools { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+#toolbar button:hover:not(:disabled) { background: #e3eefa; }
 #toolbar button:disabled { color: #a0a0a0; cursor: default; }
-#toolbar button.toggle[aria-pressed="true"] { background: #cce4f7; border-color: #3b84d6; }
+#toolbar button.toggle[aria-pressed="true"], #toolbar #btnTools[aria-expanded="true"] { background: #cce4f7; }
+/* Blue while one of its windows is open. */
+body:has(#namesMenu button[aria-pressed="true"]) #toolbar #btnNames { background: #cce4f7; }
 #toolbar button.id { font-weight: bold; }
-#toolbar .sep { width: 1px; height: 18px; background: #c8c8c8; margin: 0 3px; }
 #toolbar .spring { flex: 1; }
-#toolbar .tbrow[hidden], #toolbar button[hidden], #toolbar .sep[hidden] { display: none; }
+#toolbar .tbrow[hidden], #toolbar button[hidden] { display: none; }
 /* Tools drop-down list, and the Bookmarks list it opens (shown under the Tools button). */
 .menuWrap { position: relative; display: inline-block; }
 .dropMenu {
@@ -55,10 +55,10 @@ body {
 .dropMenu[hidden] { display: none; }
 #toolsMenu { min-width: 190px; }
 #toolbar #toolsMenu button.menuItem {
-  display: block; width: 100%; text-align: left; border-radius: 0; padding: 5px 12px 5px 26px; position: relative; font-weight: normal;
+  display: block; width: 100%; text-align: left; border-radius: 0; min-height: 30px; padding: 5px 14px 5px 28px; position: relative; font-weight: normal;
 }
 #toolbar #toolsMenu button.menuItem[hidden] { display: none; }
-#toolsMenu hr.menuSep { border: 0; border-top: 1px solid #c8c8c8; margin: 3px 6px; }
+#toolsMenu hr.menuSep { border: 0; border-top: 1px solid #ddd; margin: 3px 6px; }
 /* A tool that is on (Route, Distance) has a check mark. */
 #toolbar #toolsMenu button.menuItem[aria-pressed="true"] { background: #cce4f7; }
 #toolbar #toolsMenu button.menuItem[aria-pressed="true"]::before { content: "\2713"; position: absolute; left: 9px; }
@@ -113,7 +113,7 @@ body {
   border: 1px solid #000;
   padding: 4px 6px;
   width: max-content;
-  max-width: calc(100% - 200px);      /* Clear of the Names button: a long prompt wraps. */
+  max-width: calc(100% - 200px);      /* A long prompt wraps. */
   pointer-events: none;
 }
 #measureBox {
@@ -225,9 +225,6 @@ dialog.toolWin[open] { position: fixed; top: 48px; right: 12px; left: auto; bott
 #lookupTable tbody tr:hover { background: #e3eefa; }
 #lookupTable tbody tr.sel { background: #cce4f7; }
 #lookupNote { font-size: 12px; color: #555; }
-/* Toolbar: a small blank spacer (a dummy button) after the pan buttons. */
-#toolbar button.spacer { visibility: hidden; width: 8px; min-width: 8px; padding: 0; }
-
 /* Manage Markups: a small panel at the upper right of the map. */
 .toolPanel { position: fixed; left: 0; top: 0; width: 300px; max-width: calc(100% - 16px); background: #fff; border: 1px solid #888; box-shadow: 0 4px 16px rgba(0,0,0,0.25); display: flex; flex-direction: column; z-index: 50; }
 .toolPanel[hidden] { display: none; }
@@ -278,7 +275,7 @@ dialog.toolWin[open] { position: fixed; top: 48px; right: 12px; left: auto; bott
 /* Rotate: below the north arrow (placed by app.js), with the degrees box under it. */
 #rotateBox { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
 #rotateBox[hidden] { display: none; }
-#btnRotate { font: inherit; padding: 2px 8px; background: #fff; border: 1px solid #888; border-radius: 3px; cursor: pointer; }
+#btnRotate { font: inherit; font-size: 13px; padding: 4px 10px; background: #fff; border: 1px solid #888; border-radius: 5px; cursor: pointer; }
 #btnRotate[aria-pressed="true"] { background: #cce4f7; border-color: #3b84d6; }
 #rotateDeg { font: inherit; width: 56px; text-align: center; padding: 1px 2px; box-sizing: border-box; }
 
@@ -308,6 +305,13 @@ dialog.toolWin[open] { position: fixed; top: 48px; right: 12px; left: auto; bott
 #fnPanel input[type=number]::-webkit-inner-spin-button, #nlPanel input[type=number]::-webkit-inner-spin-button, #cpPanel input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 #fnPanel select { font: inherit; }
 #fnInfo { margin: 6px 0 0; min-height: 2.6em; white-space: pre-wrap; }
+/* Origin (its window). */
+#originDlg { width: min(620px, calc(100vw - 24px)); }
+#originDlg form { max-height: min(640px, calc(100vh - 40px)); box-sizing: border-box; }
+#originText { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 13px; line-height: 1.4; outline: none; overflow-wrap: anywhere; }
+#originText p { margin: 0 0 8px; white-space: pre-line; }
+#originText h3 { margin: 10px 0 3px; font-size: 13px; }
+#originText .note { margin-bottom: 14px; }
 /* Show, the button the Enter key presses: bold, and a darker gray than the others. */
 :is(#fnGo, #byGo, #nlGo) { font-weight: bold; background: #b4b4b4; border: 1px solid #666; border-radius: 3px; }
 :is(#fnGo, #byGo, #nlGo):hover:enabled, :is(#fnGo, #byGo, #nlGo):active:enabled { background: #a2a2a2; }
@@ -316,16 +320,17 @@ dialog.toolWin[open] { position: fixed; top: 48px; right: 12px; left: auto; bott
 #fnChartInfo { padding: 4px 10px; white-space: pre-wrap; font-size: 0.92em; }
 #fnChartCanvas { display: block; width: 100%; flex: 1 1 0; min-height: 0; touch-action: none; cursor: crosshair; border-top: 1px solid #ccc; }
 
-/* Names: the drop-down list of the first names tools, on the map at its upper left corner. */
-#nameButtons { position: absolute; left: 6px; top: 6px; }
-#btnNames { font: inherit; padding: 4px 9px; background: #fff; border: 1px solid #888; border-radius: 3px; cursor: pointer; }
-#btnNames:hover:not(:disabled), #btnNames[aria-expanded="true"] { background: #e3eefa; border-color: #3b84d6; }
-#btnNames:disabled { color: #888; cursor: default; }
-#namesMenu { min-width: 170px; max-height: none; }
-#namesMenu button { display: block; width: 100%; font: inherit; text-align: left; border: 0; background: none; padding: 5px 12px 5px 26px; position: relative; cursor: pointer; white-space: nowrap; }
-#namesMenu button:hover:not(:disabled) { background: #e3eefa; }
-#namesMenu button[aria-pressed="true"] { background: #cce4f7; }
-#namesMenu button[aria-pressed="true"]::before { content: "\2713"; position: absolute; left: 9px; }
+/* The Names list, one tool to a line: check boxes on the map itself, at its upper left corner, with no box around them; beside
+   the words the map takes the mouse.  The checked ones are the windows that are open. */
+#nameButtons { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; }
+#namesMenu { padding: 4px 0; }
+#namesMenu[hidden] { display: none; }
+#namesMenu button { display: flex; align-items: center; gap: 8px; width: max-content; height: 25px; padding: 0 8px; border: 0; background: transparent; font: inherit; font-size: 13px; color: #000; white-space: nowrap; cursor: pointer; pointer-events: auto; text-shadow: 1px 0 1px #fff, -1px 0 1px #fff, 0 1px 1px #fff, 0 -1px 1px #fff, 1.5px 1.5px 1px #fff, -1.5px -1.5px 1px #fff, 1.5px -1.5px 1px #fff, -1.5px 1.5px 1px #fff, 0 0 4px #fff; }
+#namesMenu button:disabled { color: #a0a0a0; cursor: default; }
+#namesMenu button::before { content: ""; flex: none; box-sizing: border-box; width: 16px; height: 16px; border: 1.5px solid #666; border-radius: 3px; background: #fff; text-shadow: none; font-size: 12px; line-height: 13px; font-weight: bold; text-align: center; color: #fff; }
+#namesMenu button:hover:not(:disabled)::before { border-color: #1a66b8; }
+#namesMenu button[aria-pressed="true"]::before { content: "\2713"; background: #1a66b8; border-color: #1a66b8; }
+#mapArea:has(#namesMenu:not([hidden])) #prompt { max-width: calc(100% - 340px); }      /* Clear of the list. */
 /* Least popular and Most popular: the list (its rows are placed by app.js, LIST_ROW_PX high). */
 #nlPanel { width: 230px; height: 388px; min-width: 200px; min-height: 220px; resize: both; overflow: hidden; }
 #nlPanel .nlChoices { display: flex; align-items: center; gap: 8px; padding: 6px 8px 2px; }
