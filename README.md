@@ -2,26 +2,26 @@
 
 DrawMap Names in a web browser: the browser copy of DrawMapPC_Names, the simplified DrawMap for
 first names, and the replacement for an earlier program with the same name. It reads `DrawMap_Names.cfg` (or
-`DrawMap_Names.txt`) and has the names tools of the Windows program and the whole Tools menu of DrawMapWeb:
+`DrawMap_Names.txt`) and has the names tools of the Windows program and most of the Tools menu of DrawMapWeb:
 
 - **Name**, **Least popular**, **Most popular**, **Compare names**, **Birth year**, **Starts / Ends with**,
   **Rising / Falling**, **New / Vanished** and **Top name by state**, check boxes on the map at its upper left corner,
   which the **Names ▾** button shows and hides (see [First names](#first-names-names_file) below)
-- Full (the whole map), + and − (zoom), ◀ Prev and Next ▶, the pan buttons, Window (zoom to a window), Drag
-  and ID; the mouse wheel zooms and dragging moves the map
+- Full (the whole map), Window (zoom to a window), Drag, + and − (zoom), the pan buttons, ◀ Prev and Next ▶;
+  the mouse wheel zooms and dragging moves the map
 - **Tools ▾**:
   1. Shortcuts…
-  2. Measure ▸ (Distance, Area by polygon)
-  3. Find ▸ (Address…, Street…, Intersection…, Lat-Lon…); Show ▸ (Lat-Lon, Elevation, Google ▸ Map and Street View,
-     Area within time limit, Area by time rings, Counts within a box); Route ▸ (Start-Stop, Multi-Stop)
-  4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Markups…, Save or Print Map… and Share this view…
+  2. ID; Measure ▸ (Distance, Area by polygon)
+  3. Find ▸ (Address…, Street…, Intersection…, Lat-Lon…); Show ▸ (Lat-Lon, Google ▸ Map and Street View);
+     Route ▸ (Start-Stop, Multi-Stop)
+  4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Save or Print Map… and Share this view…
 - the legend, with a check box, a MapTip button and a fold arrow for each layer (drag a row to
   change the drawing order), the scale bar, the scale box (`1" = 4,990 ft`, or `1" = 2.5 mi`
   above 5,280 ft; the scale settings are always in feet), the north arrow and Rotate
 - the map view, bookmarks and layer choices are remembered in this browser
 
 An entry is gray when the map has nothing for it. With the US data these are Address, Street and Intersection (no layer has
-their settings), Elevation (no contour layer), and Route and the two time areas (no road network). They work with your own data
+their settings) and Route (no road network). They work with your own data
 that has them, as in [DrawMapWeb](https://github.com/geomaticsLLC/DrawMapWeb). Find ▸ Lat-Lon takes any latitude up to
 90 and any west longitude.
 
@@ -193,7 +193,6 @@ web: this browser). **Cancel**, choosing Shortcuts… again, or `?` closes it.
 | `L` | Hide or show the legend |
 | `O` | Layers back in the CFG's order (after dragging them in the legend) |
 | `B` | Bookmarks… |
-| `M` | Markups… |
 | `Backspace` | Distance and Area by polygon: take back the last point |
 | `Esc` | End the tool in use |
 | `V` | Show the version in the status bar |
@@ -499,46 +498,12 @@ Bookmarks are kept between sessions:
 | Windows | `DrawMap_Bookmarks.txt` in `WORKING_FOLDER`, or in the program's folder if `WORKING_FOLDER` is not set. It is a plain text file with one bookmark per line: the name, then the lower-left and upper-right corners in longitude and latitude, separated by tabs. |
 | Web | This browser's local storage. Each data folder has its own list. Another browser or computer has its own bookmarks. Clearing the browser's site data deletes them. |
 
-### Counts within a box (COUNT_GROUP, COUNT_SUM)
-
-**Tools ▾ → Show ▸ → Counts within a box** (Windows and web; not the phone version) counts the features
-in a box you drag on the map, for each layer drawn there, and can total a number field, for
-example parcels by zone with their total acres:
-
-```
-LAYER4_COUNT_GROUP=ZONE
-LAYER4_COUNT_SUM=ACRES
-```
-
-| Setting | Meaning |
-|---|---|
-| `LAYERn_COUNT_GROUP` | One DBF field: the features in the box are also counted for each value of this field (a blank value is listed as `(blank)`). |
-| `LAYERn_COUNT_SUM` | One or more number fields, separated by commas: their totals for the layer and, with `COUNT_GROUP`, for each value. A value that is not a number is left out of the totals. |
-
-- Hold the left button down and drag the box; the list appears in the **Counts within a box** window,
-  starting with the box's area. **Copy** puts the list on the clipboard.
-- A feature counts when any part of it is inside the box: a point inside it, a line that enters
-  it, or a polygon that overlaps it (also a box drawn wholly inside a parcel).
-- Only the layers drawn on the map are counted: a layer turned off in the legend, or outside its
-  zoom limits, is skipped. A layer without these settings gets a plain count.
-- Each new box replaces the last one. Esc, Cancel or another tool ends Counts within a box.
-- The field values are read from the .DBF file once, the first time a layer is counted.
-
-### Drive-Time Area
-
-**Tools ▾ → Show ▸ → Area within time limit** and **Area by time rings** (Windows, web and the phone version; on the phone a tap takes the place of the left-click) show the roads you can drive to from a point in a given time.
-
-- Left-click the starting point. For Area within time limit, type one or more numbers of minutes, for example `5, 10, 15` (up to 5 numbers, 120 at most). For Area by time rings, tick 5 to 10 and/or 10 to 15 minutes: only the roads first reached in that time are shaded. The point is moved to the nearest drivable road.
-- The roads you can reach are shaded: the shortest time in green, then orange, red, purple and blue. A box lists the miles of road reached in each time.
-- It uses the same road network, speeds, one-way rules and penalties as Route, so it is there only when Route is.
-- Another left-click makes a new area. Esc, Cancel or another tool ends the tool and removes the area. On the phone, **End** stops the tool and **✕** removes the area.
-
 ### Save or Print Map
 
 **Tools ▾ → Save or Print Map…** puts the map on a page of Letter, Legal or Tabloid paper, wide or tall. The title, the
 legend, the scale with the north arrow, and the date can each be left off, and a preview shows the page.
 
-- The page shows everything in the map window, with routes, measurements and markups. It is drawn again at 300 dots
+- The page shows everything in the map window, with routes and measurements. It is drawn again at 300 dots
   per inch, not copied from the screen. Paper has another shape than the window, so a little more map may show at two sides.
 - The legend lists only the layers that are drawn. The scale (`1" =`) is that of the paper: print at actual size (100%).
 - **Save As…** writes a PDF or PNG file, and **Print…** opens the browser's own print window. Nothing is uploaded.
@@ -549,23 +514,9 @@ legend, the scale with the north arrow, and the date can each be left off, and a
 Check **Mark the center of the map with a dot** to point out the spot, then **Copy link** and paste it into an email or a text message.
 
 - The person who opens the link needs nothing but a browser. Their own saved view and layer choices are not changed.
-- The link does not carry bookmarks, markups, measurements, routes or turned-off colors, or what the Names tools show.
+- The link does not carry bookmarks, measurements, routes or turned-off colors, or what the Names tools show.
 - With a map opened from a folder on your computer, the link opens the published map at the same place, with its own layers.
 - Anyone who has the link can see which place it shows.
-
-### Markups (your own points and lines)
-
-**Tools ▾ → Markups…** opens a small window over the map with the list of markups (A-Z) and **New…** and **Delete** buttons. The window stays open while you work with the map.
-
-- **New…** asks for **Point** or **Line** and the text. Then click the map: a point is one click; a line is a click for each of its points, then a right-click to finish. Esc cancels. The latitude and longitude of the points and the map scale on the screen are saved with it.
-- Every markup is drawn on the map in magenta, with its text beside the point or the middle of the line.
-- Click a markup in the list to center the map on it at the scale it was made at. You can go back with **Prev**.
-- **Delete** removes the markup picked in the list, after you answer OK (Windows: Yes).
-
-| Version | Where markups are kept |
-|---|---|
-| Windows | `DrawMap_Markups.txt` in `WORKING_FOLDER`, or in the program's folder if `WORKING_FOLDER` is not set. One markup per line, separated by tabs: POINT or LINE, the text, the scale (meters per pixel), then the points as `lon,lat;lon,lat`. |
-| Web | This browser's local storage, one list per data folder, like the bookmarks. |
 
 ### Copying a location from Google Maps
 
@@ -661,7 +612,7 @@ LAYER2_LOOKUP_SUFFIX=Suffix
 | `js/config.js` | Reads `DrawMap_Names.cfg`, with the same keys and checks as the Windows program. |
 | `js/savemap.js` | Save or Print Map: the paper sizes and the PDF file. |
 | `js/areatools.js` | Area by polygon, and reading a latitude and longitude. |
-| `js/routing.js`, `js/routeworker.js` | The road network: Route and the two time areas. In their own Web Worker. |
+| `js/routing.js`, `js/routeworker.js` | The road network: Route. In their own Web Worker. |
 | `js/geo.js` | UTM, Web Mercator and State Plane to Lat/Lon, and geodetic distance. |
 | `js/sources.js` | Folder access and remembering the folder between visits. |
 | `js/keep.js` | Keeps the published data files in the browser for the next visit. |

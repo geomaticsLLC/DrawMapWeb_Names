@@ -9,11 +9,11 @@
 // The map image is drawn by a Web Worker (worker.js), OVERSCAN of the map size larger on every
 // side, so dragging shows real map at the edges; the old image is shown moved/scaled meanwhile.
 
-import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=23';
-import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=23';
-import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=23';
-import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=23';
-import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=23';
+import { parseConfig, CONFIG_FILE_NAME, cssColor, parseSuffixCsv, applySuffix, fullToSuffix, inScaleRange } from './config.js?v=24';
+import { pickFolder, folderFromFileList, storedFolder, canPickFolder, readText, findShapeFile, sampleFolder } from './sources.js?v=24';
+import { geodeticDistance, geodeticAzimuth, quadrantBearing } from './geo.js?v=24';
+import { PAGE_DPI, SMALLEST_SYMBOLS, PAPERS, pageInches, pageMapArea, pageFileName, canvasBlob, pagePdf, printHtml } from './savemap.js?v=24';
+import { polygonAreaSqMeters, areaText, parseLatLon, MAX_LAT, MIN_WEST, MAX_WEST } from './areatools.js?v=24';
 
 const MARGIN_MM = 6;
 const MAX_ZOOM = 2 ** 20;
@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id);
 // The release number: the ?v=N this file was loaded with (tools/set-version.ps1 raises it); only for loading new files.  The V key shows PUBLISHED.
 const APP_VERSION = new URL(import.meta.url).searchParams.get('v') || '?';
 // When this release was published, YYYYMMDD:HH (written by tools/set-version.ps1): the version people see.
-const PUBLISHED = '20261228:06';
+const PUBLISHED = '20261228:15';
 const canvas = $('map');
 let ctx = canvas.getContext('2d');         // Save or Print Map draws on its page meanwhile (see composePage).
 const ui = {
@@ -57,7 +57,7 @@ const ui = {
 };
 
 // ---- Worker requests ----
-const worker = new Worker(new URL('./worker.js?v=23', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=24', import.meta.url), { type: 'module' });
 const pending = new Map();
 let nextId = 1;
 worker.onmessage = (e) => {
@@ -662,7 +662,6 @@ function drawOnMap() {
   drawDriveArea();            // Drive-Time Area.
   drawRoute();
   drawMeasureLine();          // Distance and Area.
-  drawMarkups();              // Manage Markups.
   drawMarks();                // Bookmarks > Mark Here.
   drawNameStates();           // Find > First Name...: the states in the trend chart.
   drawGoToDot();              // Lat, Lon.
@@ -2033,7 +2032,7 @@ const routePending = new Map();
 let routeNextId = 1;
 function routeRequest(type, payload) {
   if (!routeWorker) {
-    routeWorker = new Worker(new URL('./routeworker.js?v=23', import.meta.url), { type: 'module' });
+    routeWorker = new Worker(new URL('./routeworker.js?v=24', import.meta.url), { type: 'module' });
     routeWorker.onmessage = (e) => {
       const m = e.data, p = routePending.get(m.id);
       if (!p) return;
@@ -2999,7 +2998,7 @@ document.addEventListener('keydown', (e) => {
 const SHORTCUT_HELP = [
   ['F', 'Full: the whole map'], ['+ or =', 'Zoom in'], ['-', 'Zoom out'], ['Arrows', 'Pan left, right, up, down'],
   ['P / N', 'Prev / Next'], ['W', 'Window'], ['D', 'Drag'], ['I', 'ID'], ['T', 'MapTips all on, or all off'],
-  ['L', 'Hide or show the legend'], ['O', "Layers back in the configuration file's order"], ['B', 'Bookmarks...'], ['M', 'Markups...'], ['Backspace', 'Take back the last point while measuring'], ['Esc', 'End the tool in use'], ['V', 'Show the version'], ['?', 'Show or close this list'],
+  ['L', 'Hide or show the legend'], ['O', "Layers back in the configuration file's order"], ['B', 'Bookmarks...'], ['Backspace', 'Take back the last point while measuring'], ['Esc', 'End the tool in use'], ['V', 'Show the version'], ['?', 'Show or close this list'],
 ];
 
 // Tools > Shortcuts... (or the ? key): the keys in a panel that stays open while the map is used.
@@ -3062,7 +3061,6 @@ document.addEventListener('keydown', (e) => {
     case 'd': case 'D': done = pressButton(ui.drag); break;
     case 'i': case 'I': done = pressButton(ui.id); break;
     case 'b': case 'B': if (!ui.toolsMenu.hidden) closeToolsMenu(); done = pressButton(ui.bookmarks); break;
-    case 'm': case 'M': if (!ui.toolsMenu.hidden) closeToolsMenu(); done = pressButton(ui.markups); break;
     case 'l': case 'L': setLegendFolded(!legendFolded); done = true; break;
     case 'o': case 'O': resetLayerOrder(); done = true; break;
     case 't': case 'T':
@@ -3084,7 +3082,7 @@ function addKeyTips() {
   add(ui.full, 'F'); add(ui.zoomIn, '+'); add(ui.zoomOut, '-');
   ['Left arrow', 'Right arrow', 'Up arrow', 'Down arrow'].forEach((k, i) => add(ui.pans[i], k));
   add(ui.prev, 'P'); add(ui.next, 'N'); add(ui.zoomWindow, 'W'); add(ui.drag, 'D');
-  add(ui.id, 'I'); add(ui.bookmarks, 'B'); add(ui.markups, 'M');
+  add(ui.id, 'I'); add(ui.bookmarks, 'B');
   ui.shortcuts.onclick = () => { closeToolsMenu(); toggleShortcutsPanel(); };
   $('scCancel').onclick = closeShortcutsPanel;
   $('scClose').onclick = closeShortcutsPanel;
@@ -3797,6 +3795,7 @@ function zoomToBookmark(bm) {
 }
 
 // ======================================================================================
+// (DrawMapWeb_Names has no Markups in its Tools list: this part is not used here, and saved markups are not drawn.)
 // Manage Markups: points and lines the user draws on the map, each with a text.  Tools >
 // Manage Markups opens a small panel with the list and New, Delete and Cancel buttons (it stays
 // open until Cancel, Esc, choosing it again, or another tool).  New asks
@@ -5120,7 +5119,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (local && params.has('testdata')) {
-    const m = await import('./testhooks.js?v=23');
+    const m = await import('./testhooks.js?v=24');
     m.install({ openFolder, request, routeRequest, getState, setView, invalidate, makePage });
     return;
   }
@@ -5218,7 +5217,7 @@ const namesPending = new Map();
 let namesNextId = 1;
 function namesRequest(type, payload) {
   if (!namesWorker) {
-    namesWorker = new Worker(new URL('./namesworker.js?v=23', import.meta.url), { type: 'module' });
+    namesWorker = new Worker(new URL('./namesworker.js?v=24', import.meta.url), { type: 'module' });
     namesWorker.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'progress') { ui.progress.value = m.percent; return; }
