@@ -4,14 +4,14 @@ DrawMap Names in a web browser: the browser copy of DrawMapPC_Names, the simplif
 first names, and the replacement for an earlier program with the same name. It reads `DrawMap_Names.cfg` (or
 `DrawMap_Names.txt`) and has the names tools of the Windows program and most of the Tools menu of DrawMapWeb:
 
-- **Name**, **Least popular**, **Most popular**, **Compare names**, **Birth year**, **Starts / Ends with**,
+- **Name**, **Least popular**, **Most popular**, **Compare names**, **Boys & Girls**, **Birth year**, **Starts / Ends with**,
   **Rising / Falling**, **New / Vanished** and **Top name by state**, check boxes on the map at its upper left corner,
   which the **Names ▾** button shows and hides (see [First names](#first-names-names_file) below)
 - Full (the whole map), Window (zoom to a window), Drag, + and − (zoom), the pan buttons, ◀ Prev and Next ▶;
   the mouse wheel zooms and dragging moves the map
 - **Tools ▾**:
   1. Shortcuts…
-  2. ID; Measure ▸ (Distance, Area by polygon)
+  2. ID; Favorites…; Measure ▸ (Distance, Area by polygon)
   3. Find ▸ (Lat-Lon…); Show ▸ (Lat-Lon, Google ▸ Map and Street View)
   4. MapTips ▸ (when a layer has `LAYERn_MAPTIP`), Bookmarks…, Save or Print Map… and Share this view…
 - the legend, with a check box, a MapTip button and a fold arrow for each layer (drag a row to
@@ -88,6 +88,18 @@ Typing letters goes to the next name that starts with them. The same entry again
 **Compare names** puts two girls' or two boys' names in one chart, a line for each, for a state or for all the states
 added together (All). It starts with the state at the center of the map. The key gives each name's babies in the
 years chosen, which are the same years as in the other windows. The map does not change.
+
+**Boys & Girls** is for a name given to both, such as Riley. Each state is colored by the girls' part of the babies with the
+name in the years chosen, in five steps from *90% or more girls* (orange) to *90% or more boys* (blue), with the key in the legend. The
+window has the figures for all the states and a chart of the girls and the boys of each year; click a state, or choose it in
+**Chart for**, for its own chart, and click it again for all the states. Resting the mouse on a state shows its figures. Fewer than 5 girls,
+or boys, in a state and year are not in the file and count as none, so the share is less exact for a rare name. It ends Name and Top name by
+state, since all three color the map.
+
+**Favorites…**, in **Tools ▾** under ID, keeps the names you like, for girls and for boys. Click the star ☆ beside a name in a list, or in the
+First Name window, or type a name in the Favorites window and click **Add**. There, a click on a name shows it on the map, **✕** takes it out, and
+two checked names of the same sex go to **Compare**. The names are kept in this browser (`localStorage`) and sent nowhere; DrawMapPhone_Names in the
+same browser has the same list. Clearing the browser's data for the site removes them.
 
 **Birth year** tells when the people with a name were born, and so about how old they are, for all the states together (All,
 at first) or one state. The chart has every year in the file, with the middle half of the babies in a pale band, and the
