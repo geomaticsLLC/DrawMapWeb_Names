@@ -1,5 +1,18 @@
 # DrawMapWeb_Names
 
+## Web addresses
+
+| App | Address | Code |
+|---|---|---|
+| **DrawMapWeb**: Maine map, for a computer | https://geomaticsllc.github.io/DrawMapWeb/?data=maine | https://github.com/geomaticsLLC/DrawMapWeb |
+| **DrawMapPhone**: Maine map, for a phone or tablet | https://geomaticsllc.github.io/DrawMapPhone/?data=maine | https://github.com/geomaticsLLC/DrawMapPhone |
+| **DrawMapWeb_Names** (this one): US first names, for a computer | https://geomaticsllc.github.io/DrawMapWeb_Names/?data=us | https://github.com/geomaticsLLC/DrawMapWeb_Names |
+| **DrawMapPhone_Names**: US first names, for a phone or tablet | https://geomaticsllc.github.io/DrawMapPhone_Names/?data=us | https://github.com/geomaticsLLC/DrawMapPhone_Names |
+
+Keep the `?data=` part: it chooses the map. DrawMapPC and DrawMapPC_Names are Windows programs and have no web address.
+
+## About DrawMapWeb_Names
+
 DrawMap Names in a web browser: the browser copy of DrawMapPC_Names, the simplified DrawMap for
 first names, and the replacement for an earlier program with the same name. It reads `DrawMap_Names.cfg` (or
 `DrawMap_Names.txt`) and has the names tools of the Windows program and most of the Tools menu of DrawMapWeb:
